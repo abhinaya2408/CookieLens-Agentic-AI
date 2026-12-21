@@ -1,0 +1,56 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.mypy_cache/
+.ruff_cache/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Playwright / Browser Artifacts
+playwright-report/
+test-results/
+.playwright/
+ms-playwright/
+
+# Logs & Temp
+*.log
+logs/
+tmp/
+*.tmp
+
+# Archives & Backups
+*.zip
+*.tar.gz
+*.bak
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node (if any tooling is ever run locally)
+node_modules/
