@@ -13,7 +13,8 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
 - **Completed:**
   - **Feature 1** — Original CookieLens project analysis & parity documentation ([docs/FEATURE_PARITY.md](docs/FEATURE_PARITY.md)).
   - **Feature 2** — Python & FastAPI project initialization (`backend/main.py`, `backend/config.py`, `GET /api/hello`, strict CORS, lifespan handling, `.env.example`, `requirements.txt`, virtual environment, and automated tests).
-- **Next:** Feature 3 — Deterministic cookie intelligence services (`CookieClassifier`, `CookiePartyService`, `PrivacyRiskService`, `RecommendationService`) and URL validation.
+  - **Feature 3** — MySQL database integration using SQLAlchemy + PyMySQL (`backend/database/`, connection pooling, `ScanHistory` ORM parity, `ScanHistoryRepository`, `get_db` dependency, transaction management, safe failure handling, and isolated tests).
+- **Next:** Feature 4 — URL validation, deterministic cookie intelligence services, and scan history API endpoints.
 
 ---
 
@@ -29,7 +30,7 @@ CookieLens-Agentic-Ai/
 │   ├── workflows/           # LangGraph workflows (upcoming)
 │   ├── routes/              # API routes (health.py -> GET /api/hello)
 │   ├── services/            # Business & AI services (upcoming)
-│   ├── database/            # SQLAlchemy models & repositories (upcoming)
+│   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
 │   └── utils/               # Security & shared utilities (upcoming)
 ├── frontend/                # HTML5 + CSS3 + Vanilla JS dashboard (Feature 9)
 ├── extension/               # Chrome Extension Manifest V3 (Feature 10)
@@ -102,7 +103,17 @@ Invoke-RestMethod http://127.0.0.1:8080/api/hello
 ```
 Expected response: `Welcome to CookieLens!` (`text/plain`).
 
-### 5. Run Automated Tests
+### 5. Connect & Verify Local MySQL Database
+
+Ensure your local MySQL server is running and contains the existing `cookielens` database (do **not** drop or alter existing tables). Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, and `DB_PASSWORD` in `.env`, then run a non-destructive connectivity check:
+
+```cmd
+python -c "from backend.database import check_database_connection, create_db_engine; e = create_db_engine(); print(check_database_connection(e)); e.dispose()"
+```
+
+Expected output when credentials are valid: `(True, 'ok')`.
+
+### 6. Run Automated Tests
 
 **Windows PowerShell / CMD:**
 ```cmd

@@ -10,8 +10,14 @@ import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import Engine
 
 from backend.config import Settings, get_settings
+from backend.database.session import (
+    DatabaseConnectionError,
+    create_db_engine,
+    create_session_factory,
+)
 from backend.routes.health import router as health_router
 
 logger = logging.getLogger("cookielens")
@@ -26,20 +32,30 @@ def configure_logging(log_level: str) -> None:
     logger.setLevel(getattr(logging, log_level, logging.INFO))
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    db_engine: Engine | None = None,
+) -> FastAPI:
     """Create and configure the FastAPI application instance."""
     app_settings = settings or get_settings()
     configure_logging(app_settings.log_level)
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        engine = db_engine if db_engine is not None else create_db_engine(app_settings)
+        owns_engine = db_engine is None
         application.state.settings = app_settings
+        application.state.db_engine = engine
+        application.state.session_factory = create_session_factory(engine)
         application.state.started = True
         logger.info("Starting %s (%s)", app_settings.app_name, app_settings.safe_summary())
         try:
             yield
         finally:
             application.state.started = False
+            if owns_engine:
+                engine.dispose()
             logger.info("Shutting down %s", app_settings.app_name)
 
     application = FastAPI(
@@ -58,6 +74,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Accept"],
     )
+
+    @application.exception_handler(DatabaseConnectionError)
+    async def database_exception_handler(
+        _request: Request,
+        exc: DatabaseConnectionError,
+    ) -> JSONResponse:
+        logger.error("Database connection error: %s", exc)
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Database connection unavailable"},
+        )
 
     @application.exception_handler(Exception)
     async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSONResponse:

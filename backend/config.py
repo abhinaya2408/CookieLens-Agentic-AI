@@ -74,6 +74,12 @@ class Settings(BaseModel):
     db_test_name: str = "cookielens_test"
     db_username: str = ""
     db_password: str = Field(default="", repr=False)
+    db_pool_size: int = Field(default=5, ge=1, le=100)
+    db_max_overflow: int = Field(default=10, ge=0, le=200)
+    db_pool_timeout: int = Field(default=30, ge=1, le=300)
+    db_pool_recycle: int = Field(default=1800, ge=0)
+    db_connect_timeout: int = Field(default=10, ge=1, le=120)
+    db_echo: bool = False
 
     groq_api_key: str = Field(default="", repr=False)
     groq_model: str = "openai/gpt-oss-20b"
@@ -140,6 +146,8 @@ class Settings(BaseModel):
             "log_level": self.log_level,
             "db_target": f"{self.db_host}:{self.db_port}/{self.db_name}",
             "db_credentials_configured": bool(self.db_username.strip()),
+            "db_pool_size": self.db_pool_size,
+            "db_max_overflow": self.db_max_overflow,
             "groq_configured": self.is_groq_configured,
             "groq_model": self.groq_model,
             "cors_origins": self.cors_origins,
@@ -170,6 +178,12 @@ def load_settings(
         db_test_name=os.getenv("DB_TEST_NAME", "cookielens_test").strip() or "cookielens_test",
         db_username=os.getenv("DB_USERNAME", ""),
         db_password=os.getenv("DB_PASSWORD", ""),
+        db_pool_size=_parse_int(os.getenv("DB_POOL_SIZE"), 5, "DB_POOL_SIZE"),
+        db_max_overflow=_parse_int(os.getenv("DB_MAX_OVERFLOW"), 10, "DB_MAX_OVERFLOW"),
+        db_pool_timeout=_parse_int(os.getenv("DB_POOL_TIMEOUT"), 30, "DB_POOL_TIMEOUT"),
+        db_pool_recycle=_parse_int(os.getenv("DB_POOL_RECYCLE"), 1800, "DB_POOL_RECYCLE"),
+        db_connect_timeout=_parse_int(os.getenv("DB_CONNECT_TIMEOUT"), 10, "DB_CONNECT_TIMEOUT"),
+        db_echo=_parse_bool(os.getenv("DB_ECHO"), default=False),
         groq_api_key=os.getenv("GROQ_API_KEY", ""),
         groq_model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b").strip() or "openai/gpt-oss-20b",
         groq_api_url=(
