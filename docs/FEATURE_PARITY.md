@@ -74,7 +74,8 @@ All original backend files live under `CookieLens/src/main/java/com/cookielens/`
 | `service/ScanHistoryService` | Service | `@Transactional` upsert by `websiteUrl` (counts Low/Medium/High cookies), `getHistory()` (`findAll()`), `deleteHistory(id)` (`deleteById(id)`). |
 
 ### Original Configuration (`pom.xml`, `application.properties`, `Dockerfile`)
-- **Dependencies in `pom.xml`:** `spring-boot-starter-validation`, `spring-boot-starter-webmvc`, `spring-boot-devtools`, `spring-boot-starter-data-jpa`, `mysql-connector-j`, `playwright 1.51.0`, `jsoup 1.19.1` (note: `jsoup` is declared but unused in Java source).
+- **Dependencies in `pom.xml`:** `spring-boot-starter-parent 4.2.0` (`java.version: 25`), `spring-boot-starter-validation`, `spring-boot-starter-webmvc`, `spring-boot-devtools`, `spring-boot-starter-data-jpa`, `mysql-connector-j`, `playwright 1.51.0`, `jsoup 1.19.1` (note: `jsoup` is declared but unused in Java source).
+- **Docker (`Dockerfile`):** Multi-stage/single-stage build based on `eclipse-temurin:25-jdk-jammy`, sets `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`, packages JAR with `-DskipTests`, installs Chromium with `--with-deps`, exposes `8080`.
 - **Server config:** `server.port=${PORT:8080}`, `server.error.include-stacktrace=never`, `server.error.include-exception=false`, `server.error.include-message=never`.
 - **Groq config:** `groq.api.key=${GROQ_API_KEY:}`, `groq.model=${GROQ_MODEL:openai/gpt-oss-20b}`, `groq.api.url=https://api.groq.com/openai/v1/chat/completions`.
 - **DB config:** `spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3306/cookielens}`, `spring.datasource.username=${DB_USERNAME:root}`, `spring.datasource.password` *(redacted — hardcoded default present in original, will NOT be copied)*, `spring.jpa.hibernate.ddl-auto=update`, `spring.jpa.show-sql=false`.
@@ -93,7 +94,7 @@ Base URL: `http://localhost:8080`
 | `GET` | `/api/policy/discover` | `url` (query, required) | `200 OK` | `400 Bad Request` (`IllegalArgumentException`) | `{ "policyUrl": "https://..." }` |
 | `GET` | `/api/policy/analyze` | `url` (query, required) | `200 OK` | `400 Bad Request` (`IllegalArgumentException`) | Policy analysis JSON object |
 | `GET` | `/api/history` | None | `200 OK` | — | JSON array of `ScanHistory` |
-| `DELETE` | `/api/history/{id}` | `id` (path, `Long`, required) | `204 No Content` | — | Empty |
+| `DELETE` | `/api/history/{id}` | `id` (path, `Long`, required) | `204 No Content` | — | Empty (note: `deleteById` returns `204` even if `id` does not exist) |
 
 ### Exact JSON Response Structures
 
@@ -468,6 +469,18 @@ These were identified directly in the original source code. None will be silentl
 11. **`policyUrl` omitted from UI:** `/api/policy/analyze` returns `policyUrl`, though neither React nor the extension displays it.
 12. **Minimal automated tests:** Only an empty `contextLoads()` test exists in the original project.
 13. **Web `title`:** `frontend/index.html` uses `<title>frontend</title>`.
+14. **Suppressed validation error messages:** `application.properties` sets `server.error.include-message=never`, so custom `IllegalArgumentException` messages wrapped in `ResponseStatusException` are stripped from Spring Boot error JSON bodies.
+15. **Swallowed specific exceptions in policy services:** In `PolicyExtractionService.java`, `throw new IllegalArgumentException("Privacy policy text not found")` and post-navigation `validationService.validate(page.url())` sit inside `try { ... } catch (Exception e)`, getting replaced by `"Unable to extract privacy policy"`. Similarly, `PolicyDiscoveryService.java` replaces post-navigation validation failures with `"Unable to discover privacy policy"`.
+16. **Inconsistent Playwright hardening in `CookieService.java`:** Unlike the policy services, `CookieService.java` does not set `ServiceWorkerPolicy.BLOCK` and does not re-validate `page.url()` after `waitForTimeout(2000)` before passing it to `CookiePartyService.identify(...)`.
+17. **Direct stdout/stderr logging:** `PolicyExtractionService.java` uses `System.out.println` and `System.err.println` instead of structured logging.
+18. **`policyUrl` reflects input URL, not final redirect:** `PolicyAnalysisService.java` returns the requested `url` rather than the final navigated URL.
+19. **Missing null guard on `scannedAt` sorting:** `frontend/src/components/ScanHistory.jsx` calls `b.scannedAt.localeCompare(a.scannedAt)` even though `scanned_at` is nullable in `scan_history`.
+20. **Button label regression in `extension/popup.js`:** `detectPrivacyPolicy()` resets `#findPolicyBtn` text to `"Detect Privacy Policy"`, dropping the `↗` symbol originally defined in `popup.html`.
+21. **Non-existent `DELETE /api/history/{id}` returns `204`:** `ScanHistoryService.deleteHistory` delegates directly to `repository.deleteById(id)` without checking existence.
+22. **Duplicate `null` safety gaps in Java services:** `CookieClassifier.classify`, `CookiePartyService.identify`, `PrivacyRiskService.calculateRisk`, and `RecommendationService` assume non-null string inputs (e.g. `CookiePartyService` calls `URI.create(url).getHost().toLowerCase(...)`).
+23. **`innerHTML` templates in `extension/popup.js`:** Several render helpers construct markup via `innerHTML` (currently safe because external/cookie text values use `textContent`, but the new Vanilla JS implementation should prefer `textContent` / safe DOM builders consistently).
+24. **Uncaught URL parse in `extension/popup.js` (`getWebsiteKey`):** If a persisted `websiteUrl` record is ever malformed, `new URL(url)` inside `displayHistory` or `loadScanHistory` throws and interrupts rendering.
+25. **Missing manifest background/content scripts:** `extension/manifest.json` defines no background service worker and no content scripts; all logic runs in `popup.html` / `popup.js`.
 
 ### Security Concerns
 1. **Hardcoded fallback DB password** in `src/main/resources/application.properties` (must **never** be replicated; use `.env` + `.env.example`).
