@@ -152,12 +152,16 @@ def _is_blocked_hostname(host: str) -> bool:
 
 def extract_origin(url: str) -> str:
     """Return `scheme://host[:port]` without path, query parameters, or fragments."""
-    parsed = urlsplit(url)
+    try:
+        parsed = urlsplit(url)
+        port = parsed.port
+    except ValueError as exc:
+        raise UrlValidationError(ERR_INVALID_URL) from exc
+
     scheme = (parsed.scheme or "").lower()
     host = parsed.hostname
     if not scheme or not host:
         raise UrlValidationError(ERR_INVALID_URL)
-    port = parsed.port
     formatted_host = f"[{host}]" if ":" in host else host
     if port is not None:
         return f"{scheme}://{formatted_host}:{port}"

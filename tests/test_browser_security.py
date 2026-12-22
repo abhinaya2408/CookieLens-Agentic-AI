@@ -323,3 +323,15 @@ def test_fastapi_maps_url_validation_error_to_http_400(validator: UrlValidator) 
         bad_scheme = client.get("/api/_validate_test", params={"url": "file:///etc/passwd"})
         assert bad_scheme.status_code == 400
         assert bad_scheme.json() == {"detail": ERR_UNSUPPORTED_PROTOCOL}
+
+
+def test_shared_semaphore_reused_within_event_loop() -> None:
+    from backend.utils.browser_security import _get_shared_semaphore
+
+    async def check() -> bool:
+        s1 = _get_shared_semaphore(2)
+        s2 = _get_shared_semaphore(2)
+        s3 = _get_shared_semaphore(3)
+        return s1 is s2 and s1 is not s3
+
+    assert asyncio.run(check()) is True

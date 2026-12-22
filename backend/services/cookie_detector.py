@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
 
@@ -83,7 +84,7 @@ def _normalize_expires(raw_expires: Any) -> float:
         value = float(raw_expires)
     except (TypeError, ValueError):
         return SESSION_COOKIE_EXPIRES
-    if value < 0:
+    if not math.isfinite(value) or value < 0:
         return SESSION_COOKIE_EXPIRES
     return value
 
@@ -99,10 +100,13 @@ def _normalize_same_site(raw_same_site: Any) -> str:
 def sanitize_raw_cookie(raw_cookie: Mapping[str, Any]) -> RawCookieMetadata:
     """Convert a raw Playwright cookie mapping into metadata with `value` stripped."""
     # Never read or retain `value`; construct strictly from the 7 allowlisted fields.
+    raw_name = raw_cookie.get("name")
+    raw_domain = raw_cookie.get("domain")
+    raw_path = raw_cookie.get("path")
     return RawCookieMetadata(
-        name=str(raw_cookie.get("name", "")),
-        domain=str(raw_cookie.get("domain", "")),
-        path=str(raw_cookie.get("path", "/")) or "/",
+        name="" if raw_name is None else str(raw_name),
+        domain="" if raw_domain is None else str(raw_domain),
+        path="/" if raw_path is None or str(raw_path) == "" else str(raw_path),
         expires=_normalize_expires(raw_cookie.get("expires")),
         secure=bool(raw_cookie.get("secure", False)),
         httpOnly=bool(raw_cookie.get("httpOnly", False)),

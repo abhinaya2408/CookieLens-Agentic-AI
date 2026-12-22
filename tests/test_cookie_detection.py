@@ -225,6 +225,20 @@ def test_sanitize_raw_cookie_normalizes_same_site_and_negative_expiry() -> None:
         "sameSite": "STRICT",
     }
 
+    edge = sanitize_raw_cookie(
+        {
+            "name": None,
+            "domain": None,
+            "path": None,
+            "expires": float("nan"),
+        }
+    )
+    assert edge.name == ""
+    assert edge.domain == ""
+    assert edge.path == "/"
+    assert edge.expires == -1.0
+    assert sanitize_raw_cookie({"name": "a", "domain": "b", "expires": float("inf")}).expires == -1.0
+
 
 def test_detect_cookies_handles_empty_cookie_list(validator: UrlValidator) -> None:
     starter, *_ = _make_fake_playwright(cookies=[], final_url="https://example.com")

@@ -226,3 +226,5 @@ def test_extract_origin_strips_path_and_query_and_brackets_ipv6() -> None:
         extract_origin("https://[2606:2800:220:1:248:1893:25c8:1946]:8443/a")
         == "https://[2606:2800:220:1:248:1893:25c8:1946]:8443"
     )
+    with pytest.raises(UrlValidationError, match=ERR_INVALID_URL):
+        extract_origin("https://example.com:badport/a")

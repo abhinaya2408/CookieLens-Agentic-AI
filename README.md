@@ -16,7 +16,8 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 3** — MySQL database integration using SQLAlchemy + PyMySQL (`backend/database/`, connection pooling, `ScanHistory` ORM parity, `ScanHistoryRepository`, `get_db` dependency, transaction management, safe failure handling, and isolated tests).
   - **Feature 4** — URL validation & browser security (`backend/utils/url_validation.py`, `backend/utils/browser_security.py`, HTTP `400` handler, [docs/SECURITY.md](docs/SECURITY.md), and unit tests).
   - **Feature 5** — Playwright cookie detection (`backend/services/cookie_detector.py`, reusable LangGraph tool `backend/tools/cookie_detection_tool.py`, immediate cookie value removal, and mocked unit tests).
-- **Next:** Feature 6 — Deterministic cookie classification, party identification, risk scoring, and recommendation services.
+  - **Feature 6** — Deterministic cookie classification & party identification (`backend/services/cookie_classifier.py`, `backend/services/cookie_party.py`, `backend/tools/cookie_analysis_tools.py`, and parity tests).
+- **Next:** Feature 7 — Privacy risk scoring & recommendation rules.
 
 ---
 
@@ -28,10 +29,10 @@ CookieLens-Agentic-Ai/
 │   ├── main.py              # FastAPI app, CORS, lifespan, error handler, :8080 entrypoint
 │   ├── config.py            # Environment-based Pydantic configuration & safe summary
 │   ├── agents/              # LangGraph agents (upcoming)
-│   ├── tools/               # Reusable LangGraph tools (cookie_detection_tool.py)
+│   ├── tools/               # Reusable LangGraph tools (detection, classification, party)
 │   ├── workflows/           # LangGraph workflows (upcoming)
 │   ├── routes/              # API routes (health.py -> GET /api/hello)
-│   ├── services/            # Playwright cookie detector & upcoming intelligence services
+│   ├── services/            # Cookie detector, classifier, party ID & upcoming services
 │   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
 │   └── utils/               # URL validation (SSRF defense) & Playwright security guards
 ├── frontend/                # HTML5 + CSS3 + Vanilla JS dashboard (Feature 9)

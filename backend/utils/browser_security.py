@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import weakref
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -17,6 +18,23 @@ from backend.config import Settings, get_settings
 from backend.utils.url_validation import UrlValidationError, UrlValidator
 
 logger = logging.getLogger("cookielens.browser_security")
+
+# Per-event-loop shared semaphores so default concurrency limits are actually enforced
+# across simultaneous scans without leaking semaphores across event loops.
+_LOOP_SEMAPHORES: weakref.WeakKeyDictionary[
+    asyncio.AbstractEventLoop,
+    dict[int, asyncio.Semaphore],
+] = weakref.WeakKeyDictionary()
+
+
+def _get_shared_semaphore(max_concurrent: int) -> asyncio.Semaphore:
+    loop = asyncio.get_running_loop()
+    per_loop = _LOOP_SEMAPHORES.setdefault(loop, {})
+    sem = per_loop.get(max_concurrent)
+    if sem is None:
+        sem = asyncio.Semaphore(max_concurrent)
+        per_loop[max_concurrent] = sem
+    return sem
 
 SAFE_CHROMIUM_ARGS: tuple[str, ...] = (
     "--disable-dev-shm-usage",
@@ -190,7 +208,11 @@ async def safe_browser_page(
     active_policy = policy or BrowserSecurityPolicy.from_settings()
     validated_url = active_validator.validate(url)
 
-    active_semaphore = semaphore or asyncio.Semaphore(active_policy.max_concurrent_contexts)
+    active_semaphore = (
+        semaphore
+        if semaphore is not None
+        else _get_shared_semaphore(active_policy.max_concurrent_contexts)
+    )
     starter = playwright_starter or _default_playwright_start
     stats = RequestGuardStats()
 
