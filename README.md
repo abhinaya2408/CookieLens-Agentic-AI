@@ -18,7 +18,8 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 5** — Playwright cookie detection (`backend/services/cookie_detector.py`, reusable LangGraph tool `backend/tools/cookie_detection_tool.py`, immediate cookie value removal, and mocked unit tests).
   - **Feature 6** — Deterministic cookie classification & party identification (`backend/services/cookie_classifier.py`, `backend/services/cookie_party.py`, `backend/tools/cookie_analysis_tools.py`, and parity tests).
   - **Feature 7** — Groq AI integration (`backend/services/groq_client.py`, prompt-injection boundaries, timeouts, `429`/5xx retries, safe logging, original fallbacks, and mocked unit tests).
-- **Next:** Feature 8 — Privacy risk scoring & recommendation rules.
+  - **Feature 8** — Deterministic privacy risk scoring (`backend/services/privacy_risk.py`, `calculate_privacy_risk` LangGraph tool, exact Java weights/thresholds/cap, and controlled-clock parity tests).
+- **Next:** Feature 9 — Deterministic recommendation rules.
 
 ---
 
@@ -33,7 +34,7 @@ CookieLens-Agentic-Ai/
 │   ├── tools/               # Reusable LangGraph tools (detection, classification, party)
 │   ├── workflows/           # LangGraph workflows (upcoming)
 │   ├── routes/              # API routes (health.py -> GET /api/hello)
-│   ├── services/            # Cookie detector, classifier, party ID, Groq AI client
+│   ├── services/            # Detector, classifier, party ID, Groq client, risk scoring
 │   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
 │   └── utils/               # URL validation (SSRF defense) & Playwright security guards
 ├── frontend/                # HTML5 + CSS3 + Vanilla JS dashboard (Feature 9)

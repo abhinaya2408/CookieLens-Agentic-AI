@@ -5,10 +5,14 @@ from backend.tools.cookie_analysis_tools import (
     CookieClassificationOutput,
     CookiePartyInput,
     CookiePartyOutput,
+    PrivacyRiskInput,
+    PrivacyRiskOutput,
     build_cookie_classification_tool,
     build_cookie_party_tool,
+    build_privacy_risk_tool,
     run_cookie_classification_tool,
     run_cookie_party_tool,
+    run_privacy_risk_tool,
 )
 from backend.tools.cookie_detection_tool import (
     CookieDetectionInput,
@@ -24,9 +28,13 @@ __all__ = [
     "CookieDetectionOutput",
     "CookiePartyInput",
     "CookiePartyOutput",
+    "PrivacyRiskInput",
+    "PrivacyRiskOutput",
     "build_cookie_classification_tool",
     "build_cookie_detection_tool",
     "build_cookie_party_tool",
+    "build_privacy_risk_tool",
     "run_cookie_classification_tool",
     "run_cookie_party_tool",
+    "run_privacy_risk_tool",
 ]

@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from backend.services.cookie_classifier import CookieCategory, classify_cookie
 from backend.services.cookie_party import CookieParty, identify_cookie_party
+from backend.services.privacy_risk import PrivacyRiskService, RiskLevel
 
 
 class CookieClassificationInput(BaseModel):
@@ -88,4 +89,90 @@ def build_cookie_party_tool() -> Any:
             "by comparing the final website hostname against the cookie domain."
         ),
         args_schema=CookiePartyInput,
+    )
+
+
+class PrivacyRiskInput(BaseModel):
+    """Input schema for deterministic cookie privacy risk scoring."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    category: str = Field(..., description="Cookie category (Essential/Functional/Analytics/Advertising/Unknown).")
+    party: str = Field(..., description="Cookie party (First-party or Third-party).")
+    secure: bool = Field(..., description="Whether the cookie has the Secure attribute.")
+    http_only: bool = Field(..., alias="httpOnly", description="Whether the cookie has the HttpOnly attribute.")
+    same_site: str | None = Field(default=None, alias="sameSite", description="SameSite attribute string.")
+    expires: float = Field(..., description="Cookie expiration epoch seconds (-1 for session cookies).")
+
+
+class PrivacyRiskOutput(BaseModel):
+    """Typed output preserving camelCase `riskScore` and `riskLevel` keys."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    risk_score: int = Field(..., alias="riskScore")
+    risk_level: RiskLevel = Field(..., alias="riskLevel")
+
+    def to_payload(self) -> dict[str, Any]:
+        return {"riskScore": self.risk_score, "riskLevel": self.risk_level}
+
+
+def run_privacy_risk_tool(
+    *,
+    category: str,
+    party: str,
+    secure: bool,
+    http_only: bool,
+    same_site: str | None,
+    expires: float,
+    service: PrivacyRiskService | None = None,
+) -> PrivacyRiskOutput:
+    """Run deterministic privacy risk scoring without invoking an LLM."""
+    active_service = service or PrivacyRiskService()
+    assessment = active_service.assess(
+        category=category,
+        party=party,
+        secure=secure,
+        http_only=http_only,
+        same_site=same_site,
+        expires=expires,
+    )
+    return PrivacyRiskOutput(
+        riskScore=assessment.risk_score,
+        riskLevel=assessment.risk_level,
+    )
+
+
+def build_privacy_risk_tool(service: PrivacyRiskService | None = None) -> Any:
+    """Create a LangChain/LangGraph `StructuredTool` for deterministic risk scoring."""
+    from langchain_core.tools import StructuredTool
+
+    active_service = service or PrivacyRiskService()
+
+    def _invoke(
+        category: str,
+        party: str,
+        secure: bool,
+        http_only: bool,
+        expires: float,
+        same_site: str | None = None,
+    ) -> dict[str, Any]:
+        return run_privacy_risk_tool(
+            category=category,
+            party=party,
+            secure=secure,
+            http_only=http_only,
+            same_site=same_site,
+            expires=expires,
+            service=active_service,
+        ).to_payload()
+
+    return StructuredTool.from_function(
+        func=_invoke,
+        name="calculate_privacy_risk",
+        description=(
+            "Deterministically calculates CookieLens privacy riskScore (0-100) and "
+            "riskLevel (Low/Medium/High). Never allow the LLM to override these values."
+        ),
+        args_schema=PrivacyRiskInput,
     )
