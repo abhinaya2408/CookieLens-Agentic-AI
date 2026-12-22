@@ -14,7 +14,8 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 1** — Original CookieLens project analysis & parity documentation ([docs/FEATURE_PARITY.md](docs/FEATURE_PARITY.md)).
   - **Feature 2** — Python & FastAPI project initialization (`backend/main.py`, `backend/config.py`, `GET /api/hello`, strict CORS, lifespan handling, `.env.example`, `requirements.txt`, virtual environment, and automated tests).
   - **Feature 3** — MySQL database integration using SQLAlchemy + PyMySQL (`backend/database/`, connection pooling, `ScanHistory` ORM parity, `ScanHistoryRepository`, `get_db` dependency, transaction management, safe failure handling, and isolated tests).
-- **Next:** Feature 4 — URL validation, deterministic cookie intelligence services, and scan history API endpoints.
+  - **Feature 4** — URL validation & browser security (`backend/utils/url_validation.py`, `backend/utils/browser_security.py`, HTTP `400` handler, [docs/SECURITY.md](docs/SECURITY.md), and unit tests).
+- **Next:** Feature 5 — Deterministic cookie intelligence services (`CookieClassifier`, `CookiePartyService`, `PrivacyRiskService`, `RecommendationService`).
 
 ---
 
@@ -31,12 +32,13 @@ CookieLens-Agentic-Ai/
 │   ├── routes/              # API routes (health.py -> GET /api/hello)
 │   ├── services/            # Business & AI services (upcoming)
 │   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
-│   └── utils/               # Security & shared utilities (upcoming)
+│   └── utils/               # URL validation (SSRF defense) & Playwright security guards
 ├── frontend/                # HTML5 + CSS3 + Vanilla JS dashboard (Feature 9)
 ├── extension/               # Chrome Extension Manifest V3 (Feature 10)
 ├── tests/                   # Pytest suite (test_config.py, test_health.py)
 ├── docs/
-│   └── FEATURE_PARITY.md    # Complete reference analysis & migration specification
+│   ├── FEATURE_PARITY.md    # Complete reference analysis & migration specification
+│   └── SECURITY.md          # Browser security controls & remaining SSRF limitations
 ├── .env.example             # Environment variable placeholders (no real secrets)
 ├── .gitignore
 ├── requirements.txt

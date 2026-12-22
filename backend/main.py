@@ -19,6 +19,7 @@ from backend.database.session import (
     create_session_factory,
 )
 from backend.routes.health import router as health_router
+from backend.utils.url_validation import UrlValidationError
 
 logger = logging.getLogger("cookielens")
 
@@ -74,6 +75,17 @@ def create_app(
         allow_methods=["GET", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Accept"],
     )
+
+    @application.exception_handler(UrlValidationError)
+    async def url_validation_exception_handler(
+        _request: Request,
+        exc: UrlValidationError,
+    ) -> JSONResponse:
+        logger.warning("Rejected invalid/unsafe URL: %s", exc)
+        return JSONResponse(
+            status_code=400,
+            content={"detail": str(exc)},
+        )
 
     @application.exception_handler(DatabaseConnectionError)
     async def database_exception_handler(

@@ -85,6 +85,11 @@ class Settings(BaseModel):
     groq_model: str = "openai/gpt-oss-20b"
     groq_api_url: str = "https://api.groq.com/openai/v1/chat/completions"
 
+    browser_navigation_timeout_ms: int = Field(default=30000, ge=1000, le=120000)
+    browser_default_timeout_ms: int = Field(default=15000, ge=1000, le=120000)
+    browser_max_requests_per_page: int = Field(default=200, ge=10, le=2000)
+    browser_max_concurrent_contexts: int = Field(default=2, ge=1, le=16)
+
     cors_origins: list[str] = Field(default_factory=lambda: list(DEFAULT_CORS_ORIGINS))
     cors_allow_extension_origins: bool = True
 
@@ -150,6 +155,8 @@ class Settings(BaseModel):
             "db_max_overflow": self.db_max_overflow,
             "groq_configured": self.is_groq_configured,
             "groq_model": self.groq_model,
+            "browser_navigation_timeout_ms": self.browser_navigation_timeout_ms,
+            "browser_max_requests_per_page": self.browser_max_requests_per_page,
             "cors_origins": self.cors_origins,
             "cors_allow_extension_origins": self.cors_allow_extension_origins,
         }
@@ -189,6 +196,26 @@ def load_settings(
         groq_api_url=(
             os.getenv("GROQ_API_URL", "https://api.groq.com/openai/v1/chat/completions").strip()
             or "https://api.groq.com/openai/v1/chat/completions"
+        ),
+        browser_navigation_timeout_ms=_parse_int(
+            os.getenv("BROWSER_NAVIGATION_TIMEOUT_MS"),
+            30000,
+            "BROWSER_NAVIGATION_TIMEOUT_MS",
+        ),
+        browser_default_timeout_ms=_parse_int(
+            os.getenv("BROWSER_DEFAULT_TIMEOUT_MS"),
+            15000,
+            "BROWSER_DEFAULT_TIMEOUT_MS",
+        ),
+        browser_max_requests_per_page=_parse_int(
+            os.getenv("BROWSER_MAX_REQUESTS_PER_PAGE"),
+            200,
+            "BROWSER_MAX_REQUESTS_PER_PAGE",
+        ),
+        browser_max_concurrent_contexts=_parse_int(
+            os.getenv("BROWSER_MAX_CONCURRENT_CONTEXTS"),
+            2,
+            "BROWSER_MAX_CONCURRENT_CONTEXTS",
         ),
         cors_origins=_parse_origins(os.getenv("CORS_ORIGINS")),
         cors_allow_extension_origins=_parse_bool(
