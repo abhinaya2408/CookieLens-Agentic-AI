@@ -15,7 +15,8 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 2** — Python & FastAPI project initialization (`backend/main.py`, `backend/config.py`, `GET /api/hello`, strict CORS, lifespan handling, `.env.example`, `requirements.txt`, virtual environment, and automated tests).
   - **Feature 3** — MySQL database integration using SQLAlchemy + PyMySQL (`backend/database/`, connection pooling, `ScanHistory` ORM parity, `ScanHistoryRepository`, `get_db` dependency, transaction management, safe failure handling, and isolated tests).
   - **Feature 4** — URL validation & browser security (`backend/utils/url_validation.py`, `backend/utils/browser_security.py`, HTTP `400` handler, [docs/SECURITY.md](docs/SECURITY.md), and unit tests).
-- **Next:** Feature 5 — Deterministic cookie intelligence services (`CookieClassifier`, `CookiePartyService`, `PrivacyRiskService`, `RecommendationService`).
+  - **Feature 5** — Playwright cookie detection (`backend/services/cookie_detector.py`, reusable LangGraph tool `backend/tools/cookie_detection_tool.py`, immediate cookie value removal, and mocked unit tests).
+- **Next:** Feature 6 — Deterministic cookie classification, party identification, risk scoring, and recommendation services.
 
 ---
 
@@ -27,10 +28,10 @@ CookieLens-Agentic-Ai/
 │   ├── main.py              # FastAPI app, CORS, lifespan, error handler, :8080 entrypoint
 │   ├── config.py            # Environment-based Pydantic configuration & safe summary
 │   ├── agents/              # LangGraph agents (upcoming)
-│   ├── tools/               # Agent tools (upcoming)
+│   ├── tools/               # Reusable LangGraph tools (cookie_detection_tool.py)
 │   ├── workflows/           # LangGraph workflows (upcoming)
 │   ├── routes/              # API routes (health.py -> GET /api/hello)
-│   ├── services/            # Business & AI services (upcoming)
+│   ├── services/            # Playwright cookie detector & upcoming intelligence services
 │   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
 │   └── utils/               # URL validation (SSRF defense) & Playwright security guards
 ├── frontend/                # HTML5 + CSS3 + Vanilla JS dashboard (Feature 9)
@@ -115,7 +116,19 @@ python -c "from backend.database import check_database_connection, create_db_eng
 
 Expected output when credentials are valid: `(True, 'ok')`.
 
-### 6. Run Automated Tests
+### 6. Install Playwright Chromium & Live Smoke Test (Optional)
+
+**Windows PowerShell / CMD:**
+```cmd
+.\.venv\Scripts\python.exe -m playwright install chromium
+```
+
+Run a controlled live smoke test against a public site (only cookie metadata is printed — never values):
+```cmd
+.\.venv\Scripts\python.exe -c "import asyncio; from backend.services import detect_cookies; r = asyncio.run(detect_cookies('https://example.com')); print(r.final_url, len(r.cookies), [c.to_api_dict() for c in r.cookies[:3]])"
+```
+
+### 7. Run Automated Tests
 
 **Windows PowerShell / CMD:**
 ```cmd
