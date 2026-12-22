@@ -1,0 +1,84 @@
+"""FastAPI application entry point for CookieLens Agentic AI."""
+
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
+from typing import AsyncIterator
+
+import uvicorn
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from backend.config import Settings, get_settings
+from backend.routes.health import router as health_router
+
+logger = logging.getLogger("cookielens")
+
+
+def configure_logging(log_level: str) -> None:
+    """Configure application logging without exposing sensitive values."""
+    logging.basicConfig(
+        level=getattr(logging, log_level, logging.INFO),
+        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+    )
+    logger.setLevel(getattr(logging, log_level, logging.INFO))
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Create and configure the FastAPI application instance."""
+    app_settings = settings or get_settings()
+    configure_logging(app_settings.log_level)
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        application.state.settings = app_settings
+        application.state.started = True
+        logger.info("Starting %s (%s)", app_settings.app_name, app_settings.safe_summary())
+        try:
+            yield
+        finally:
+            application.state.started = False
+            logger.info("Shutting down %s", app_settings.app_name)
+
+    application = FastAPI(
+        title="CookieLens Agentic AI",
+        description="AI-Powered Cookie Intelligence and Privacy Assistant",
+        version="0.1.0",
+        lifespan=lifespan,
+    )
+
+    # Strict CORS: only local frontend/backend origins and valid Chrome extension IDs.
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=app_settings.cors_origins,
+        allow_origin_regex=app_settings.cors_origin_regex,
+        allow_credentials=False,
+        allow_methods=["GET", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Accept"],
+    )
+
+    @application.exception_handler(Exception)
+    async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSONResponse:
+        logger.error("Unhandled server error: %s", type(exc).__name__)
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Internal server error"},
+        )
+
+    application.include_router(health_router)
+    return application
+
+
+app = create_app()
+
+
+if __name__ == "__main__":
+    runtime_settings = get_settings()
+    uvicorn.run(
+        "backend.main:app",
+        host=runtime_settings.app_host,
+        port=runtime_settings.app_port,
+        reload=runtime_settings.app_env == "development",
+    )

@@ -1,0 +1,1 @@
+"""CookieLens automated test suite."""

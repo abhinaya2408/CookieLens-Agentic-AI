@@ -495,7 +495,7 @@ These were identified directly in the original source code. None will be silentl
 ## 14. Feature-by-Feature Migration & Testing Checklist
 
 - [x] **Feature 1 — Original Project Analysis & Repository Setup:** `docs/FEATURE_PARITY.md`, `.gitignore`, initial `README.md`, separate Git init inside `CookieLens-Agentic-Ai`.
-- [ ] **Feature 2 — Project Foundation, Config & Security:** Python venv, `requirements.txt`, `.env.example`, `app/core/config.py`, `app/core/security.py` (`UrlValidator`), FastAPI `/api/hello` + pytest tests.
+- [x] **Feature 2 — Python & FastAPI Project Initialization:** Modular `backend/{agents,tools,workflows,routes,services,database,utils}`, `frontend`, `extension`, `tests`, `docs`, `.venv`, `requirements.txt`, `.env.example`, `backend/config.py`, `backend/main.py`, strict CORS, lifespan handling, `GET /api/hello`, and pytest tests (`test_config.py`, `test_health.py`).
 - [ ] **Feature 3 — Deterministic Cookie Intelligence Services:** Classifier, party identification, risk scoring, recommendation + parity unit tests matching Java outputs identically.
 - [ ] **Feature 4 — MySQL & Scan History API:** SQLAlchemy `scan_history` model (`uk_website_url`), duplicate-safe upsert, `/api/history`, `DELETE /api/history/{id}` + tests on `cookielens_test`.
 - [ ] **Feature 5 — Playwright Safe Browser Automation:** Cookie scanning with route validation, timeout budgets, zero cookie-value leakage + mocked/local fixture tests.
