@@ -49,6 +49,16 @@ def _parse_int(value: str | None, default: int, field_name: str) -> int:
         raise ValueError(f"{field_name} must be an integer, got {value!r}") from exc
 
 
+def _parse_float(value: str | None, default: float, field_name: str) -> float:
+    """Parse a float environment variable with a clear error message."""
+    if value is None or value.strip() == "":
+        return default
+    try:
+        return float(value.strip())
+    except ValueError as exc:
+        raise ValueError(f"{field_name} must be a number, got {value!r}") from exc
+
+
 def _parse_origins(raw: str | None) -> list[str]:
     """Parse a comma-separated list of explicit CORS origins."""
     if raw is None or raw.strip() == "":
@@ -84,6 +94,10 @@ class Settings(BaseModel):
     groq_api_key: str = Field(default="", repr=False)
     groq_model: str = "openai/gpt-oss-20b"
     groq_api_url: str = "https://api.groq.com/openai/v1/chat/completions"
+    groq_timeout_seconds: float = Field(default=30.0, ge=1.0, le=120.0)
+    groq_max_retries: int = Field(default=2, ge=0, le=5)
+    groq_temperature: float = Field(default=0.2, ge=0.0, le=2.0)
+    groq_retry_base_delay_seconds: float = Field(default=1.0, ge=0.0, le=30.0)
 
     browser_navigation_timeout_ms: int = Field(default=30000, ge=1000, le=120000)
     browser_default_timeout_ms: int = Field(default=15000, ge=1000, le=120000)
@@ -155,6 +169,8 @@ class Settings(BaseModel):
             "db_max_overflow": self.db_max_overflow,
             "groq_configured": self.is_groq_configured,
             "groq_model": self.groq_model,
+            "groq_timeout_seconds": self.groq_timeout_seconds,
+            "groq_max_retries": self.groq_max_retries,
             "browser_navigation_timeout_ms": self.browser_navigation_timeout_ms,
             "browser_max_requests_per_page": self.browser_max_requests_per_page,
             "cors_origins": self.cors_origins,
@@ -196,6 +212,26 @@ def load_settings(
         groq_api_url=(
             os.getenv("GROQ_API_URL", "https://api.groq.com/openai/v1/chat/completions").strip()
             or "https://api.groq.com/openai/v1/chat/completions"
+        ),
+        groq_timeout_seconds=_parse_float(
+            os.getenv("GROQ_TIMEOUT_SECONDS"),
+            30.0,
+            "GROQ_TIMEOUT_SECONDS",
+        ),
+        groq_max_retries=_parse_int(
+            os.getenv("GROQ_MAX_RETRIES"),
+            2,
+            "GROQ_MAX_RETRIES",
+        ),
+        groq_temperature=_parse_float(
+            os.getenv("GROQ_TEMPERATURE"),
+            0.2,
+            "GROQ_TEMPERATURE",
+        ),
+        groq_retry_base_delay_seconds=_parse_float(
+            os.getenv("GROQ_RETRY_BASE_DELAY_SECONDS"),
+            1.0,
+            "GROQ_RETRY_BASE_DELAY_SECONDS",
         ),
         browser_navigation_timeout_ms=_parse_int(
             os.getenv("BROWSER_NAVIGATION_TIMEOUT_MS"),

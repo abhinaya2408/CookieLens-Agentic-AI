@@ -29,6 +29,17 @@ from backend.services.cookie_party import (
     CookiePartyService,
     identify_cookie_party,
 )
+from backend.services.groq_client import (
+    MSG_CONFIG_MISSING,
+    MSG_COOKIE_TEMP_UNAVAILABLE,
+    MSG_COOKIE_UNAVAILABLE,
+    MSG_POLICY_TEMP_UNAVAILABLE,
+    MSG_POLICY_UNAVAILABLE,
+    GroqService,
+    build_cookie_explanation_prompt,
+    build_policy_analysis_prompt,
+    extract_chat_content,
+)
 
 __all__ = [
     "ADVERTISING_COOKIES",
@@ -47,11 +58,20 @@ __all__ = [
     "ESSENTIAL_COOKIES",
     "FIRST_PARTY",
     "FUNCTIONAL_COOKIES",
+    "GroqService",
+    "MSG_CONFIG_MISSING",
+    "MSG_COOKIE_TEMP_UNAVAILABLE",
+    "MSG_COOKIE_UNAVAILABLE",
+    "MSG_POLICY_TEMP_UNAVAILABLE",
+    "MSG_POLICY_UNAVAILABLE",
     "RawCookieMetadata",
     "SESSION_COOKIE_EXPIRES",
     "THIRD_PARTY",
+    "build_cookie_explanation_prompt",
+    "build_policy_analysis_prompt",
     "classify_cookie",
     "detect_cookies",
+    "extract_chat_content",
     "identify_cookie_party",
     "sanitize_raw_cookie",
 ]
