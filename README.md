@@ -19,7 +19,8 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 6** — Deterministic cookie classification & party identification (`backend/services/cookie_classifier.py`, `backend/services/cookie_party.py`, `backend/tools/cookie_analysis_tools.py`, and parity tests).
   - **Feature 7** — Groq AI integration (`backend/services/groq_client.py`, prompt-injection boundaries, timeouts, `429`/5xx retries, safe logging, original fallbacks, and mocked unit tests).
   - **Feature 8** — Deterministic privacy risk scoring (`backend/services/privacy_risk.py`, `calculate_privacy_risk` LangGraph tool, exact Java weights/thresholds/cap, and controlled-clock parity tests).
-- **Next:** Feature 9 — Deterministic recommendation rules.
+  - **Feature 9** — Deterministic cookie recommendation engine (`backend/services/recommendation.py`, `recommend_cookie_action` LangGraph tool, exact Java precedence/actions/reasons, and exhaustive parity tests).
+- **Next:** Feature 10 — LangGraph multi-agent cookie scan workflow & `/api/scan`.
 
 ---
 
@@ -31,10 +32,10 @@ CookieLens-Agentic-Ai/
 │   ├── main.py              # FastAPI app, CORS, lifespan, error handler, :8080 entrypoint
 │   ├── config.py            # Environment-based Pydantic configuration & safe summary
 │   ├── agents/              # LangGraph agents (upcoming)
-│   ├── tools/               # Reusable LangGraph tools (detection, classification, party)
+│   ├── tools/               # LangGraph tools (detection, classify, party, risk, recommend)
 │   ├── workflows/           # LangGraph workflows (upcoming)
 │   ├── routes/              # API routes (health.py -> GET /api/hello)
-│   ├── services/            # Detector, classifier, party ID, Groq client, risk scoring
+│   ├── services/            # Detector, classifier, party, Groq, risk, recommendation
 │   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
 │   └── utils/               # URL validation (SSRF defense) & Playwright security guards
 ├── frontend/                # HTML5 + CSS3 + Vanilla JS dashboard (Feature 9)

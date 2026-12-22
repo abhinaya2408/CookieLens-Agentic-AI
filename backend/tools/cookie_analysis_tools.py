@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from backend.services.cookie_classifier import CookieCategory, classify_cookie
 from backend.services.cookie_party import CookieParty, identify_cookie_party
 from backend.services.privacy_risk import PrivacyRiskService, RiskLevel
+from backend.services.recommendation import RecommendationAction, RecommendationService
 
 
 class CookieClassificationInput(BaseModel):
@@ -175,4 +176,68 @@ def build_privacy_risk_tool(service: PrivacyRiskService | None = None) -> Any:
             "riskLevel (Low/Medium/High). Never allow the LLM to override these values."
         ),
         args_schema=PrivacyRiskInput,
+    )
+
+
+class RecommendationInput(BaseModel):
+    """Input schema for deterministic advisory cookie recommendations."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    category: str = Field(..., description="Cookie category (Essential/Functional/Analytics/Advertising/Unknown).")
+    risk_score: int = Field(..., ge=0, le=100, alias="riskScore", description="Calculated privacy risk score (0-100).")
+
+
+class RecommendationOutput(BaseModel):
+    """Typed advisory output preserving camelCase `recommendation` and `recommendationReason`."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    recommendation: RecommendationAction
+    recommendation_reason: str = Field(..., alias="recommendationReason")
+
+    def to_payload(self) -> dict[str, Any]:
+        return {
+            "recommendation": self.recommendation,
+            "recommendationReason": self.recommendation_reason,
+        }
+
+
+def run_recommendation_tool(
+    *,
+    category: str,
+    risk_score: int,
+    service: RecommendationService | None = None,
+) -> RecommendationOutput:
+    """Run deterministic advisory recommendation without invoking an LLM."""
+    active_service = service or RecommendationService()
+    result = active_service.evaluate(category=category, risk_score=risk_score)
+    return RecommendationOutput(
+        recommendation=result.recommendation,
+        recommendationReason=result.recommendation_reason,
+    )
+
+
+def build_recommendation_tool(service: RecommendationService | None = None) -> Any:
+    """Create a LangChain/LangGraph `StructuredTool` for deterministic cookie recommendations."""
+    from langchain_core.tools import StructuredTool
+
+    active_service = service or RecommendationService()
+
+    def _invoke(category: str, risk_score: int) -> dict[str, Any]:
+        return run_recommendation_tool(
+            category=category,
+            risk_score=risk_score,
+            service=active_service,
+        ).to_payload()
+
+    return StructuredTool.from_function(
+        func=_invoke,
+        name="recommend_cookie_action",
+        description=(
+            "Deterministically generates advisory Accept/Reject/Customize recommendation "
+            "and reason from cookie category and calculated riskScore. Advisory only; "
+            "never modifies browser cookies and never overridden by the LLM."
+        ),
+        args_schema=RecommendationInput,
     )
