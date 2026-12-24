@@ -1350,9 +1350,16 @@ function displayPolicyResults(data) {
 
 function getWebsiteKey(url) {
 
-    return new URL(url).hostname
-        .toLowerCase()
-        .replace(/^www\./, '')
+    try {
+
+        return new URL(url).hostname
+            .toLowerCase()
+            .replace(/^www\./, '')
+
+    } catch (error) {
+
+        return String(url || '').toLowerCase()
+    }
 }
 
 

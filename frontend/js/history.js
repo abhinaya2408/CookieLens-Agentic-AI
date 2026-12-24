@@ -99,10 +99,11 @@
             throw new Error('Unable to retrieve scan history');
           }
           const data = await response.json();
-          data.sort((a, b) =>
+          const list = Array.isArray(data) ? data : [];
+          list.sort((a, b) =>
             String(b.scannedAt || '').localeCompare(String(a.scannedAt || ''))
           );
-          state.history = data;
+          state.history = list;
         } catch (err) {
           state.error = err.message;
         } finally {
