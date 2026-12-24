@@ -33,7 +33,8 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 21** — Result Verification & Corrective Workflow (`backend/agents/verification_agent.py`, deterministic cookie/policy verification, citation & unsupported-claim checks, bounded corrective routing, sanitized traces, and tests).
   - **Feature 22** — End-to-End Agentic AI Integration (`backend/workflows/end_to_end_graph.py`, `GET /api/scan`, `GET /api/history`, `DELETE /api/history/{id}`, policy routes wired through LangGraph, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and integration tests).
   - **Feature 23** — Complete Scan History Management (`backend/services/history_service.py`, savepoint concurrent duplicate-insert recovery on `uk_website_url`, origin-only normalization, transaction management, and isolated DB tests).
-- **Next:** Vanilla HTML/CSS/JS web dashboard (`frontend/`) and Chrome Extension Manifest V3 (`extension/`) migration.
+  - **Feature 24** — Original Chrome Extension Migration (`extension/`, byte-for-byte original icons/manifest/HTML/CSS, verified XSS-safe `popup.js`, minimal backend error copy update).
+- **Next:** Vanilla HTML/CSS/JS web dashboard (`frontend/`) migration.
 
 ---
 
@@ -52,7 +53,7 @@ CookieLens-Agentic-Ai/
 │   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
 │   └── utils/               # URL validation (SSRF defense) & Playwright security guards
 ├── frontend/                # HTML5 + CSS3 + Vanilla JS dashboard (Feature 9)
-├── extension/               # Chrome Extension Manifest V3 (Feature 10)
+├── extension/               # Chrome Extension MV3 (unmodified icons, HTML, CSS, manifest)
 ├── tests/                   # Pytest suite (test_config.py, test_health.py)
 ├── docs/
 │   ├── ARCHITECTURE.md      # Implemented multi-agent LangGraph diagram & example traces
