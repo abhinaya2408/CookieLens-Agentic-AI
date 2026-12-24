@@ -4,7 +4,18 @@
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+credentials.json
+*secret*.json
 secrets/
+
+# Database Dumps & Local DB Files
+*.sql
+*.dump
+*.sqlite
+*.sqlite3
+*.db
 
 # Python
 __pycache__/
