@@ -6,10 +6,13 @@ import logging
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
+from pathlib import Path
+
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import Engine
 
 from backend.config import Settings, get_settings
@@ -113,6 +116,30 @@ def create_app(
     application.include_router(cookies_router)
     application.include_router(history_router)
     application.include_router(policy_router)
+
+    frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
+    js_dir = frontend_dir / "js"
+    if js_dir.is_dir():
+        application.mount("/js", StaticFiles(directory=str(js_dir)), name="frontend-js")
+
+    if (frontend_dir / "index.html").is_file():
+
+        @application.get("/", include_in_schema=False)
+        async def serve_index() -> FileResponse:
+            return FileResponse(frontend_dir / "index.html")
+
+    if (frontend_dir / "styles.css").is_file():
+
+        @application.get("/styles.css", include_in_schema=False)
+        async def serve_styles() -> FileResponse:
+            return FileResponse(frontend_dir / "styles.css", media_type="text/css")
+
+    if (frontend_dir / "favicon.svg").is_file():
+
+        @application.get("/favicon.svg", include_in_schema=False)
+        async def serve_favicon() -> FileResponse:
+            return FileResponse(frontend_dir / "favicon.svg", media_type="image/svg+xml")
+
     return application
 
 

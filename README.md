@@ -34,7 +34,8 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 22** — End-to-End Agentic AI Integration (`backend/workflows/end_to_end_graph.py`, `GET /api/scan`, `GET /api/history`, `DELETE /api/history/{id}`, policy routes wired through LangGraph, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and integration tests).
   - **Feature 23** — Complete Scan History Management (`backend/services/history_service.py`, savepoint concurrent duplicate-insert recovery on `uk_website_url`, origin-only normalization, transaction management, and isolated DB tests).
   - **Feature 24** — Original Chrome Extension Migration (`extension/`, byte-for-byte original icons/manifest/HTML/CSS, verified XSS-safe `popup.js`, minimal backend error copy update).
-- **Next:** Vanilla HTML/CSS/JS web dashboard (`frontend/`) migration.
+  - **Feature 25** — Pixel-Faithful Web Dashboard Migration (`frontend/`, pure HTML5/CSS3/Vanilla JS + SVG donut/bar charts, byte-for-byte `favicon.svg`, zero React/JSX/`innerHTML`, served by FastAPI on `localhost:8080`).
+- **Status:** Core backend, LangGraph multi-agent system, MySQL history, Chrome extension, and Vanilla web dashboard are migrated and tested!
 
 ---
 
@@ -52,7 +53,7 @@ CookieLens-Agentic-Ai/
 │   ├── services/            # Detector, classifier, party, Groq, risk, rec, policy, history
 │   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
 │   └── utils/               # URL validation (SSRF defense) & Playwright security guards
-├── frontend/                # HTML5 + CSS3 + Vanilla JS dashboard (Feature 9)
+├── frontend/                # Pure HTML5 + CSS3 + Vanilla JS dashboard (served on :8080)
 ├── extension/               # Chrome Extension MV3 (unmodified icons, HTML, CSS, manifest)
 ├── tests/                   # Pytest suite (test_config.py, test_health.py)
 ├── docs/

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>frontend</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app">
+        <header>
+          <h1> CookieLens</h1>
+          <p>AI-Powered Cookie Intelligence and Privacy Assistant</p>
+        </header>
+
+        <nav aria-label="Primary">
+          <button id="tabScanner" type="button" class="active">
+            Cookie Scanner
+          </button>
+          <button id="tabPolicy" type="button">
+            Privacy Policy Analyzer
+          </button>
+          <button id="tabHistory" type="button">
+            Scan History
+          </button>
+        </nav>
+
+        <main id="mainContent">
+          <section id="scannerView"></section>
+          <section id="policyView" hidden></section>
+          <section id="historyView" hidden></section>
+        </main>
+
+        <footer>
+          CookieLens | AI-Assisted Privacy Intelligence
+        </footer>
+      </div>
+    </div>
+
+    <script src="/js/charts.js"></script>
+    <script src="/js/policy.js"></script>
+    <script src="/js/history.js"></script>
+    <script src="/js/app.js"></script>
+  </body>
+</html>
