@@ -98,7 +98,7 @@ def create_app(
         _request: Request,
         exc: DatabaseConnectionError,
     ) -> JSONResponse:
-        logger.error("Database connection error: %s", exc)
+        logger.error("Database connection error: %s", type(exc).__name__)
         return JSONResponse(
             status_code=503,
             content={"detail": "Database connection unavailable"},

@@ -43,8 +43,21 @@ async def discover_policy(
     ) or AgenticOrchestrator()
     result = await orchestrator.execute("policy_discover", website_url=url)
     if result.errors:
-        status_code = 504 if result.terminated_reason == "deadline_exceeded" else 400
+        if result.terminated_reason == "deadline_exceeded":
+            status_code = 504
+        elif result.terminated_reason in {"workflow_error", "recursion_limit_exceeded"}:
+            status_code = 500
+        else:
+            status_code = 400
         raise HTTPException(status_code=status_code, detail=result.errors[-1])
+    if (
+        not isinstance(result.final_response, dict)
+        or not isinstance(result.final_response.get("policyUrl"), str)
+    ):
+        raise HTTPException(
+            status_code=500,
+            detail="Privacy policy discovery did not return a valid result.",
+        )
     return result.final_response
 
 
@@ -73,6 +86,25 @@ async def analyze_policy(
     ) or AgenticOrchestrator()
     result = await orchestrator.execute("policy_analyze", policy_url=url)
     if result.errors:
-        status_code = 504 if result.terminated_reason == "deadline_exceeded" else 400
+        if result.terminated_reason == "deadline_exceeded":
+            status_code = 504
+        elif result.terminated_reason in {"workflow_error", "recursion_limit_exceeded"}:
+            status_code = 500
+        else:
+            status_code = 400
         raise HTTPException(status_code=status_code, detail=result.errors[-1])
+    required_keys = {
+        "policyUrl",
+        "totalCharacters",
+        "retrievedChunks",
+        "analysis",
+        "evidence",
+    }
+    if not isinstance(result.final_response, dict) or not required_keys.issubset(
+        result.final_response.keys()
+    ):
+        raise HTTPException(
+            status_code=500,
+            detail="Privacy policy analysis did not return a valid result.",
+        )
     return result.final_response

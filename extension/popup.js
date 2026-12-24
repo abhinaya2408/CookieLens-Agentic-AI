@@ -1965,6 +1965,11 @@ async function fetchWithTimeout(url, options = {}) {
                         'Service temporarily unavailable.'
                     )
 
+                case 504:
+                    throw new Error(
+                        'The request is taking too long. Please try again.'
+                    )
+
                 default:
                     throw new Error(
                         'Request failed. Please try again.'

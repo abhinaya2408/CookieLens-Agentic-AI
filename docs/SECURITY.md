@@ -37,3 +37,14 @@ Application-layer validation **cannot** completely eliminate SSRF on its own:
 4. **Requirement for Network-Level Egress Restrictions:**
    - In any **public or shared deployment**, run the Playwright worker inside an **isolated container / network namespace / sandboxed VM** with strict firewall/egress rules (e.g., iptables, nftables, VPC security groups, or an egress proxy) that block RFC 1918, loopback, link-local (`169.254.169.254`), IPv6 ULA/link-local, and internal cluster CIDRs at the TCP/IP layer.
    - Also restrict container filesystem access (read-only rootfs, no secrets mounted in the browser worker) and run Chromium under a non-root user.
+
+---
+
+## Security-Related Error-Handling Differences (Original vs. Migrated)
+
+1. **Invalid / restricted URLs (`400`):** Preserves HTTP `400`, returning concise JSON `{"detail": "..."}` without exposing resolved IPs, DNS internals, or stack traces.
+2. **Database outages (`503`):** Returns `503 {"detail": "Database connection unavailable"}` and logs only the exception class name (`type(exc).__name__`), preventing DSN/host/password leakage.
+3. **Workflow deadlines (`504`):** `AgenticOrchestrator.execute()` enforces `asyncio.wait_for` and returns HTTP `504 {"detail": "Analysis request timed out."}` instead of hanging indefinitely.
+4. **Unexpected agent/server errors (`500`):** Returns generic `500` JSON (`"Internal server error"`, `"Unable to complete analysis due to an internal workflow error."`, or `"Analysis exceeded maximum workflow steps."`) with zero stack traces, credentials, or raw driver messages.
+5. **No silent success on invalid workflow output:** Cookie and policy routes verify response shape (`list` for `/api/scan`, `policyUrl` dict for `/api/policy/discover`, 5-key dict for `/api/policy/analyze`) and return `500` without saving history if an agent/tool fails or returns malformed output.
+6. **Groq failures & rate limits:** Preserves original fallback copy (`"AI configuration is missing."`, `"AI explanation temporarily unavailable."`, `"Policy analysis temporarily unavailable."`) while adding bounded retries with clamped `Retry-After` handling on HTTP `429`/5xx.

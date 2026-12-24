@@ -887,6 +887,36 @@ class AgenticOrchestrator:
                 ],
                 terminated_reason="deadline_exceeded",
             )
+        except Exception as exc:
+            err_type = type(exc).__name__
+            is_recursion = err_type == "GraphRecursionError"
+            logger.error(
+                "Agentic workflow failed (operation=%s, error_type=%s)",
+                operation,
+                err_type,
+            )
+            detail = (
+                "Analysis exceeded maximum workflow steps."
+                if is_recursion
+                else "Unable to complete analysis due to an internal workflow error."
+            )
+            return AgenticExecutionResult(
+                operation=operation,
+                final_response={"detail": detail},
+                errors=[detail],
+                traces=[
+                    ExecutionTraceEntry(
+                        step=1,
+                        node="orchestrator",
+                        tool="error_guard",
+                        decision="END",
+                        status="failed",
+                        retry_count=0,
+                        issue_count=1,
+                    ).model_dump()
+                ],
+                terminated_reason="recursion_limit_exceeded" if is_recursion else "workflow_error",
+            )
 
         return AgenticExecutionResult(
             operation=operation,

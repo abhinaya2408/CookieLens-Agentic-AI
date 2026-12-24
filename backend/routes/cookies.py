@@ -48,9 +48,20 @@ async def scan_website(
     result = await orchestrator.execute("cookie_scan", website_url=url)
     if result.errors:
         detail = result.errors[-1]
-        status_code = 504 if result.terminated_reason == "deadline_exceeded" else 400
+        if result.terminated_reason == "deadline_exceeded":
+            status_code = 504
+        elif result.terminated_reason in {"workflow_error", "recursion_limit_exceeded"}:
+            status_code = 500
+        else:
+            status_code = 400
         raise HTTPException(status_code=status_code, detail=detail)
 
-    cookies: list[dict[str, Any]] = result.final_response or []
+    if not isinstance(result.final_response, list):
+        raise HTTPException(
+            status_code=500,
+            detail="Cookie analysis did not return a valid result.",
+        )
+
+    cookies: list[dict[str, Any]] = result.final_response
     history_service.save_history(db, url, cookies)
     return cookies
