@@ -54,6 +54,14 @@ from backend.agents.supervisor import (
     parse_llm_decision_json,
     validate_supervisor_decision,
 )
+from backend.agents.verification_agent import (
+    CorrectiveWorkflowState,
+    ExecutionTraceEntry,
+    VerificationAgent,
+    VerificationReport,
+    verify_cookie_analysis_results,
+    verify_policy_analysis_results,
+)
 
 __all__ = [
     "ACCESS_RESTRICTION_LIMITATION",
@@ -66,6 +74,8 @@ __all__ = [
     "CookieLensState",
     "CookieLensSupervisor",
     "CookieLensToolRegistry",
+    "CorrectiveWorkflowState",
+    "ExecutionTraceEntry",
     "FORBIDDEN_STATE_KEYS",
     "OperationType",
     "PolicySummaryInput",
@@ -79,6 +89,8 @@ __all__ = [
     "ToolPermissionError",
     "UNKNOWN_UNCERTAINTY_NOTE",
     "VALID_OPERATIONS",
+    "VerificationAgent",
+    "VerificationReport",
     "WORKFLOW_TOOL_PERMISSIONS",
     "ZERO_COOKIE_LIMITATION",
     "build_cookie_explanation_tool",
@@ -95,5 +107,7 @@ __all__ = [
     "state_contains_forbidden_keys",
     "targeted_keywords_for_topics",
     "validate_supervisor_decision",
+    "verify_cookie_analysis_results",
+    "verify_policy_analysis_results",
     "verify_risk_and_recommendation",
 ]
