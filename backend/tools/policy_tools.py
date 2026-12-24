@@ -7,6 +7,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.services.policy_discovery import PolicyDiscoveryService
+from backend.services.policy_extraction import PolicyExtractionService
 
 
 class PolicyDiscoveryInput(BaseModel):
@@ -72,4 +73,73 @@ def build_policy_discovery_tool(service: PolicyDiscoveryService | None = None) -
             "highest-scoring valid public privacy policy URL."
         ),
         args_schema=PolicyDiscoveryInput,
+    )
+
+
+class PolicyExtractionInput(BaseModel):
+    """Input schema for visible privacy policy text extraction."""
+
+    url: str = Field(..., description="Public HTTP or HTTPS privacy policy URL.")
+
+
+class PolicyExtractionOutput(BaseModel):
+    """Typed output marking extracted policy content strictly as untrusted data."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    requested_url: str
+    final_url: str
+    text: str
+    total_characters: int = Field(..., alias="totalCharacters")
+    truncated: bool = False
+    untrusted_data: bool = True
+
+    def to_payload(self) -> dict[str, Any]:
+        return {
+            "requestedUrl": self.requested_url,
+            "finalUrl": self.final_url,
+            "text": self.text,
+            "totalCharacters": self.total_characters,
+            "truncated": self.truncated,
+            "untrustedData": self.untrusted_data,
+        }
+
+
+async def run_policy_extraction_tool(
+    url: str,
+    *,
+    service: PolicyExtractionService | None = None,
+) -> PolicyExtractionOutput:
+    """Run privacy policy text extraction with full URL and browser security checks."""
+    active_service = service or PolicyExtractionService()
+    result = await active_service.extract_policy_details(url)
+    return PolicyExtractionOutput(
+        requested_url=result.requested_url,
+        final_url=result.final_url,
+        text=result.text,
+        totalCharacters=result.total_characters,
+        truncated=result.truncated,
+        untrusted_data=result.untrusted_data,
+    )
+
+
+def build_policy_extraction_tool(service: PolicyExtractionService | None = None) -> Any:
+    """Create a LangChain/LangGraph `StructuredTool` wrapping privacy policy extraction."""
+    from langchain_core.tools import StructuredTool
+
+    active_service = service or PolicyExtractionService()
+
+    async def _invoke(url: str) -> dict[str, Any]:
+        output = await run_policy_extraction_tool(url, service=active_service)
+        return output.to_payload()
+
+    return StructuredTool.from_function(
+        coroutine=_invoke,
+        name="extract_privacy_policy_text",
+        description=(
+            "Safely visits a public HTTP or HTTPS privacy policy page in an isolated "
+            "headless Chromium context, waits for JS rendering, validates the final URL, "
+            "and returns visible policy text (marked as untrusted data) with character count."
+        ),
+        args_schema=PolicyExtractionInput,
     )
