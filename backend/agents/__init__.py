@@ -1,5 +1,13 @@
 """CookieLens LangGraph agents package."""
 
+from backend.agents.cookie_detection_agent import (
+    ACCESS_RESTRICTION_LIMITATION,
+    ZERO_COOKIE_LIMITATION,
+    CookieDetectionAgent,
+    CookieDetectionAgentState,
+    classify_scan_error,
+    decide_detection_action,
+)
 from backend.agents.registry import (
     WORKFLOW_TOOL_PERMISSIONS,
     CookieExplanationInput,
@@ -30,7 +38,10 @@ from backend.agents.supervisor import (
 )
 
 __all__ = [
+    "ACCESS_RESTRICTION_LIMITATION",
     "ALLOWED_DELEGATIONS",
+    "CookieDetectionAgent",
+    "CookieDetectionAgentState",
     "CookieExplanationInput",
     "CookieLensState",
     "CookieLensSupervisor",
@@ -43,10 +54,13 @@ __all__ = [
     "ToolPermissionError",
     "VALID_OPERATIONS",
     "WORKFLOW_TOOL_PERMISSIONS",
+    "ZERO_COOKIE_LIMITATION",
     "build_cookie_explanation_tool",
     "build_default_tool_registry",
     "build_policy_analysis_tool",
+    "classify_scan_error",
     "create_initial_state",
+    "decide_detection_action",
     "deterministic_supervisor_decision",
     "parse_llm_decision_json",
     "sanitize_state_cookies",
