@@ -8,6 +8,11 @@ from backend.agents.cookie_detection_agent import (
     classify_scan_error,
     decide_detection_action,
 )
+from backend.agents.cookie_intelligence_agent import (
+    UNKNOWN_UNCERTAINTY_NOTE,
+    CookieIntelligenceAgent,
+    CookieIntelligenceState,
+)
 from backend.agents.registry import (
     WORKFLOW_TOOL_PERMISSIONS,
     CookieExplanationInput,
@@ -43,6 +48,8 @@ __all__ = [
     "CookieDetectionAgent",
     "CookieDetectionAgentState",
     "CookieExplanationInput",
+    "CookieIntelligenceAgent",
+    "CookieIntelligenceState",
     "CookieLensState",
     "CookieLensSupervisor",
     "CookieLensToolRegistry",
@@ -52,6 +59,7 @@ __all__ = [
     "SupervisorDecision",
     "SupervisorState",
     "ToolPermissionError",
+    "UNKNOWN_UNCERTAINTY_NOTE",
     "VALID_OPERATIONS",
     "WORKFLOW_TOOL_PERMISSIONS",
     "ZERO_COOKIE_LIMITATION",
