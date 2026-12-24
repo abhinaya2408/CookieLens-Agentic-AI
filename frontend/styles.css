@@ -363,3 +363,53 @@ details p {
     align-items: flex-start;
   }
 }
+
+/* Original extension category bar chart styles preserved for parity */
+.category-card {
+  background: #152033;
+  border: 1px solid #243244;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.category-row {
+  display: grid;
+  grid-template-columns: 95px 1fr 25px;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.category-row span {
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.category-row strong {
+  text-align: right;
+}
+
+.bar-track {
+  background: #243244;
+  height: 16px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  animation: growBar 0.7s ease-out;
+}
+
+@keyframes growBar {
+  from {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  to {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}

@@ -1,6 +1,82 @@
-/* Vanilla SVG equivalent of original React RiskChart.jsx (Recharts PieChart & BarChart). */
-(function () {
+/* Vanilla SVG + CSS analytics matching original RiskChart.jsx and extension popup.js. */
+(function (root) {
   const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const RISK_COLORS = {
+    Low: '#4ade80',
+    Medium: '#facc15',
+    High: '#f87171',
+  };
+
+  const RECOMMENDATION_COLORS = {
+    Accept: '#4ade80',
+    Reject: '#f87171',
+    Customize: '#facc15',
+  };
+
+  // Exact original extension popup.js category order and hex colours.
+  const CATEGORY_SERIES = [
+    { category: 'Essential', color: '#4ade80' },
+    { category: 'Functional', color: '#60a5fa' },
+    { category: 'Analytics', color: '#a78bfa' },
+    { category: 'Advertising', color: '#f87171' },
+    { category: 'Unknown', color: '#94a3b8' },
+  ];
+
+  function computeRiskSummary(cookies) {
+    const list = Array.isArray(cookies) ? cookies : [];
+    const total = list.length;
+    const low = list.filter(c => c && c.riskLevel === 'Low').length;
+    const medium = list.filter(c => c && c.riskLevel === 'Medium').length;
+    const high = list.filter(c => c && c.riskLevel === 'High').length;
+
+    return {
+      total,
+      low,
+      medium,
+      high,
+      lowPercent: total > 0 ? (low / total) * 100 : 0,
+      mediumStopPercent: total > 0 ? ((low + medium) / total) * 100 : 0,
+      mediumPercent: total > 0 ? (medium / total) * 100 : 0,
+      highPercent: total > 0 ? (high / total) * 100 : 0,
+    };
+  }
+
+  function computeRecommendationCounts(cookies) {
+    const list = Array.isArray(cookies) ? cookies : [];
+    return {
+      accept: list.filter(c => c && c.recommendation === 'Accept').length,
+      reject: list.filter(c => c && c.recommendation === 'Reject').length,
+      customize: list.filter(c => c && c.recommendation === 'Customize').length,
+    };
+  }
+
+  function computeCategoryDistribution(cookies) {
+    const list = Array.isArray(cookies) ? cookies : [];
+    const total = list.length;
+    const known = new Set(['Essential', 'Functional', 'Analytics', 'Advertising', 'Unknown']);
+
+    return CATEGORY_SERIES.map(({ category, color }) => {
+      const count = list.filter(c => {
+        if (!c) return false;
+        const cat = known.has(c.category) ? c.category : 'Unknown';
+        return cat === category;
+      }).length;
+      return {
+        category,
+        count,
+        percentage: total > 0 ? (count / total) * 100 : 0,
+        color,
+      };
+    });
+  }
+
+  function buildDonutGradient(summary) {
+    if (!summary || summary.total <= 0) {
+      return '#334155';
+    }
+    return `conic-gradient(${RISK_COLORS.Low} 0% ${summary.lowPercent}%, ${RISK_COLORS.Medium} ${summary.lowPercent}% ${summary.mediumStopPercent}%, ${RISK_COLORS.High} ${summary.mediumStopPercent}% 100%)`;
+  }
 
   function svgEl(tag, attrs) {
     const node = document.createElementNS(SVG_NS, tag);
@@ -56,7 +132,11 @@
     tooltip.className = 'chart-tooltip';
     tooltip.hidden = true;
 
-    const svg = svgEl('svg', { viewBox: '0 0 360 230', role: 'img', 'aria-label': 'Privacy Risk Distribution' });
+    const svg = svgEl('svg', {
+      viewBox: '0 0 360 230',
+      role: 'img',
+      'aria-label': 'Privacy Risk Distribution',
+    });
     const cx = 180;
     const cy = 115;
     const innerR = 55;
@@ -78,7 +158,9 @@
           fill: item.color,
           style: 'cursor: pointer;',
         });
-        path.addEventListener('mousemove', e => showTooltip(wrap, tooltip, e, `${item.name} : ${item.value}`));
+        path.addEventListener('mousemove', e =>
+          showTooltip(wrap, tooltip, e, `${item.name} : ${item.value}`)
+        );
         path.addEventListener('mouseleave', () => {
           tooltip.hidden = true;
         });
@@ -123,12 +205,15 @@
     const plotW = width - margin.left - margin.right;
     const plotH = height - margin.top - margin.bottom;
 
-    const svg = svgEl('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': 'Consent Recommendations' });
+    const svg = svgEl('svg', {
+      viewBox: `0 0 ${width} ${height}`,
+      role: 'img',
+      'aria-label': 'Consent Recommendations',
+    });
     const maxVal = Math.max(1, ...recommendationData.map(item => item.count));
     const yMax = Math.ceil(maxVal);
     const tickStep = Math.max(1, Math.ceil(yMax / 4));
 
-    // Axes
     svg.appendChild(
       svgEl('line', {
         x1: margin.left,
@@ -148,7 +233,6 @@
       })
     );
 
-    // Integer Y-axis ticks
     for (let v = 0; v <= yMax; v += tickStep) {
       const y = margin.top + plotH - (v / yMax) * plotH;
       svg.appendChild(
@@ -192,7 +276,9 @@
           'Z',
         ].join(' ');
         const bar = svgEl('path', { d, fill: item.color, style: 'cursor: pointer;' });
-        bar.addEventListener('mousemove', e => showTooltip(wrap, tooltip, e, `${item.name} — count : ${item.count}`));
+        bar.addEventListener('mousemove', e =>
+          showTooltip(wrap, tooltip, e, `${item.name} — count : ${item.count}`)
+        );
         bar.addEventListener('mouseleave', () => {
           tooltip.hidden = true;
         });
@@ -214,6 +300,40 @@
     return wrap;
   }
 
+  function renderCategoryDistributionCard(cookies) {
+    const card = document.createElement('div');
+    card.className = 'category-card';
+
+    const title = document.createElement('h3');
+    title.textContent = 'Cookie Categories';
+    card.appendChild(title);
+
+    computeCategoryDistribution(cookies).forEach(entry => {
+      const row = document.createElement('div');
+      row.className = 'category-row';
+
+      const label = document.createElement('span');
+      label.textContent = entry.category;
+
+      const track = document.createElement('div');
+      track.className = 'bar-track';
+
+      const fill = document.createElement('div');
+      fill.className = 'bar-fill';
+      fill.style.width = `${entry.percentage}%`;
+      fill.style.background = entry.color;
+      track.appendChild(fill);
+
+      const count = document.createElement('strong');
+      count.textContent = String(entry.count);
+
+      row.append(label, track, count);
+      card.appendChild(row);
+    });
+
+    return card;
+  }
+
   function createStatCard(label, value, extraClass) {
     const card = document.createElement('div');
     card.className = extraClass ? `stat ${extraClass}` : 'stat';
@@ -225,8 +345,17 @@
     return card;
   }
 
-  window.CookieLensCharts = {
+  const api = {
+    RISK_COLORS,
+    RECOMMENDATION_COLORS,
+    CATEGORY_SERIES,
+    computeRiskSummary,
+    computeRecommendationCounts,
+    computeCategoryDistribution,
+    buildDonutGradient,
+    donutArcPath,
     createStatCard,
+    renderCategoryDistributionCard,
     renderRiskOverview(cookies) {
       const section = document.createElement('section');
 
@@ -234,42 +363,29 @@
       heading.textContent = 'Privacy Overview';
       section.appendChild(heading);
 
-      const low = cookies.filter(c => c.riskLevel === 'Low').length;
-      const medium = cookies.filter(c => c.riskLevel === 'Medium').length;
-      const high = cookies.filter(c => c.riskLevel === 'High').length;
+      const summary = computeRiskSummary(cookies);
+      const recs = computeRecommendationCounts(cookies);
 
       const stats = document.createElement('div');
       stats.className = 'stats';
       stats.append(
-        createStatCard('Total Cookies', cookies.length, ''),
-        createStatCard('Low Risk', low, 'low'),
-        createStatCard('Medium Risk', medium, 'medium'),
-        createStatCard('High Risk', high, 'high')
+        createStatCard('Total Cookies', summary.total, ''),
+        createStatCard('Low Risk', summary.low, 'low'),
+        createStatCard('Medium Risk', summary.medium, 'medium'),
+        createStatCard('High Risk', summary.high, 'high')
       );
       section.appendChild(stats);
 
-      if (cookies.length > 0) {
+      if (summary.total > 0) {
         const riskData = [
-          { name: 'Low Risk', value: low, color: '#4ade80' },
-          { name: 'Medium Risk', value: medium, color: '#facc15' },
-          { name: 'High Risk', value: high, color: '#f87171' },
+          { name: 'Low Risk', value: summary.low, color: RISK_COLORS.Low },
+          { name: 'Medium Risk', value: summary.medium, color: RISK_COLORS.Medium },
+          { name: 'High Risk', value: summary.high, color: RISK_COLORS.High },
         ];
         const recommendationData = [
-          {
-            name: 'Accept',
-            count: cookies.filter(c => c.recommendation === 'Accept').length,
-            color: '#4ade80',
-          },
-          {
-            name: 'Reject',
-            count: cookies.filter(c => c.recommendation === 'Reject').length,
-            color: '#f87171',
-          },
-          {
-            name: 'Customize',
-            count: cookies.filter(c => c.recommendation === 'Customize').length,
-            color: '#facc15',
-          },
+          { name: 'Accept', count: recs.accept, color: RECOMMENDATION_COLORS.Accept },
+          { name: 'Reject', count: recs.reject, color: RECOMMENDATION_COLORS.Reject },
+          { name: 'Customize', count: recs.customize, color: RECOMMENDATION_COLORS.Customize },
         ];
 
         const charts = document.createElement('div');
@@ -294,4 +410,11 @@
       return section;
     },
   };
-})();
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  if (root) {
+    root.CookieLensCharts = api;
+  }
+})(typeof window !== 'undefined' ? window : null);

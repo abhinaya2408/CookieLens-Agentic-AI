@@ -35,6 +35,7 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 23** — Complete Scan History Management (`backend/services/history_service.py`, savepoint concurrent duplicate-insert recovery on `uk_website_url`, origin-only normalization, transaction management, and isolated DB tests).
   - **Feature 24** — Original Chrome Extension Migration (`extension/`, byte-for-byte original icons/manifest/HTML/CSS, verified XSS-safe `popup.js`, minimal backend error copy update).
   - **Feature 25** — Pixel-Faithful Web Dashboard Migration (`frontend/`, pure HTML5/CSS3/Vanilla JS + SVG donut/bar charts, byte-for-byte `favicon.svg`, zero React/JSX/`innerHTML`, served by FastAPI on `localhost:8080`).
+  - **Feature 26** — Original Charts & Analytics Migration (`frontend/js/charts.js` pure calculation helpers, category horizontal bar chart parity CSS, zero-cookie safety, and Node-backed calculation tests).
 - **Status:** Core backend, LangGraph multi-agent system, MySQL history, Chrome extension, and Vanilla web dashboard are migrated and tested!
 
 ---
