@@ -24,7 +24,8 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 12** — Privacy policy text extraction (`backend/services/policy_extraction.py`, `extract_privacy_policy_text` LangGraph tool, `3000ms` JS-render wait, untrusted-data flag, char-count-only logging, and mocked tests).
   - **Feature 13** — Privacy policy RAG retrieval (`backend/services/policy_retrieval.py`, `retrieve_policy_excerpts` LangGraph tool, exact `1000/150/6` & 13-keyword parity, opt-in secondary retrieval hook, and unit tests).
   - **Feature 14** — Complete privacy policy analysis API (`backend/services/policy_analysis.py`, `GET /api/policy/analyze?url=...`, exact 5-key contract, prompt-injection defense, fallback parity, and automated tests).
-- **Next:** Remaining features (multi-agent `/api/scan` workflow, history API, frontend & extension migration).
+  - **Feature 15** — LangGraph Agentic AI foundation (`backend/agents/{state,registry,nodes}.py`, `backend/workflows/cookielens_graph.py`, strict per-workflow tool permissions, 3 separate graph paths, bounded retries/recursion, and automated routing tests).
+- **Next:** Remaining features (wire `/api/scan` & `/api/history` API routes, frontend & extension migration).
 
 ---
 
@@ -35,9 +36,9 @@ CookieLens-Agentic-Ai/
 ├── backend/
 │   ├── main.py              # FastAPI app, CORS, lifespan, error handler, :8080 entrypoint
 │   ├── config.py            # Environment-based Pydantic configuration & safe summary
-│   ├── agents/              # LangGraph agents (upcoming)
+│   ├── agents/              # Typed CookieLensState, ToolRegistry (permissions), reusable nodes
 │   ├── tools/               # LangGraph tools (detection, classify, party, risk, recommend, policy)
-│   ├── workflows/           # LangGraph workflows (upcoming)
+│   ├── workflows/           # Compiled LangGraph StateGraph with 3 isolated paths & bounded retries
 │   ├── routes/              # API routes (health.py, policy.py -> /discover & /analyze)
 │   ├── services/            # Detector, classifier, party, Groq, risk, rec, policy discovery/extraction/RAG/analysis
 │   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
