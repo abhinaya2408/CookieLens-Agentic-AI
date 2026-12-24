@@ -40,6 +40,11 @@ from backend.services.groq_client import (
     build_policy_analysis_prompt,
     extract_chat_content,
 )
+from backend.services.policy_analysis import (
+    PolicyAnalysisError,
+    PolicyAnalysisResult,
+    PolicyAnalysisService,
+)
 from backend.services.policy_discovery import (
     DEFAULT_DISCOVERY_WAIT_MS,
     ERR_POLICY_NOT_FOUND,
@@ -155,6 +160,9 @@ __all__ = [
     "MSG_POLICY_TEMP_UNAVAILABLE",
     "MSG_POLICY_UNAVAILABLE",
     "NOT_HTTP_ONLY_RISK_DELTA",
+    "PolicyAnalysisError",
+    "PolicyAnalysisResult",
+    "PolicyAnalysisService",
     "PolicyDiscoveryError",
     "PolicyDiscoveryResult",
     "PolicyDiscoveryService",
