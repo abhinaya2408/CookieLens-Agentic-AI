@@ -206,3 +206,36 @@ def test_request_quota_limit_and_missing_key_do_not_retry() -> None:
     )
     assert unconf_state["retry_count"] == 0
     assert unconf_state["results"][0]["aiExplanation"] == MSG_CONFIG_MISSING
+
+
+def test_duplicate_cookie_metadata_deduplicates_groq_calls() -> None:
+    calls = 0
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": "Explained once and reused."}}]},
+        )
+
+    registry = build_default_tool_registry(groq_service=_make_groq(handler))
+    agent = CookieIntelligenceAgent(registry, max_llm_requests=10, max_retries=1)
+
+    state = asyncio.run(
+        agent.run(
+            "https://example.com",
+            [
+                {"name": "_ga", "domain": ".example.com", "path": "/"},
+                {"name": "_ga", "domain": ".example.com", "path": "/blog"},
+                {"name": "_ga", "domain": ".example.com", "path": "/shop"},
+                {"name": "NID", "domain": ".google.com", "path": "/"},
+            ],
+        )
+    )
+    assert calls == 2  # 1 call for 3 duplicate _ga entries + 1 call for NID
+    assert state["llm_requests_used"] == 2
+    assert state["results"][0]["aiExplanation"] == "Explained once and reused."
+    assert state["results"][1]["aiExplanation"] == "Explained once and reused."
+    assert state["results"][2]["aiExplanation"] == "Explained once and reused."
+    assert state["results"][3]["aiExplanation"] == "Explained once and reused."

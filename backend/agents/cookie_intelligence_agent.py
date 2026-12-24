@@ -174,23 +174,42 @@ class CookieIntelligenceAgent:
             if not cookies:
                 return {"explanations": [], "llm_requests_used": used, "warnings": warnings}
 
+            # Deduplicate identical (name, domain, category, party) tuples to avoid
+            # redundant Groq API calls for duplicate cookies across different paths.
+            groups: dict[tuple[str, str, str, str], list[int]] = {}
+            for idx, (cookie, cls_info) in enumerate(zip(cookies, classified, strict=True)):
+                key = (
+                    cookie["name"],
+                    cookie["domain"],
+                    cls_info["category"],
+                    cls_info["party"],
+                )
+                groups.setdefault(key, []).append(idx)
+
             semaphore = asyncio.Semaphore(self._max_concurrency)
             explanations: list[str] = [MSG_COOKIE_TEMP_UNAVAILABLE] * len(cookies)
-            tasks: list[tuple[int, asyncio.Task[str]]] = []
+            tasks: list[tuple[list[int], asyncio.Task[str]]] = []
 
-            for idx, (cookie, cls_info) in enumerate(zip(cookies, classified, strict=True)):
+            for indices in groups.values():
                 if used >= budget:
                     warnings.append("Groq explanation request limit reached; using fallback.")
                     continue
+                rep = indices[0]
                 used += 1
                 tasks.append(
-                    (idx, asyncio.create_task(self._explain_one(semaphore, cookie, cls_info)))
+                    (
+                        indices,
+                        asyncio.create_task(
+                            self._explain_one(semaphore, cookies[rep], classified[rep])
+                        ),
+                    )
                 )
 
             if tasks:
-                gathered = await asyncio.gather(*(task for _i, task in tasks))
-                for (idx, _task), text in zip(tasks, gathered, strict=True):
-                    explanations[idx] = text
+                gathered = await asyncio.gather(*(task for _idxs, task in tasks))
+                for (indices, _task), text in zip(tasks, gathered, strict=True):
+                    for idx in indices:
+                        explanations[idx] = text
 
             return {
                 "explanations": explanations,
@@ -214,27 +233,39 @@ class CookieIntelligenceAgent:
             budget = state.get("max_llm_requests", self._max_llm_requests)
             warnings = list(state.get("warnings", []))
 
-            semaphore = asyncio.Semaphore(self._max_concurrency)
-            tasks: list[tuple[int, asyncio.Task[str]]] = []
-
+            groups: dict[tuple[str, str, str, str], list[int]] = {}
             for idx in incomplete:
+                key = (
+                    cookies[idx]["name"],
+                    cookies[idx]["domain"],
+                    classified[idx]["category"],
+                    classified[idx]["party"],
+                )
+                groups.setdefault(key, []).append(idx)
+
+            semaphore = asyncio.Semaphore(self._max_concurrency)
+            tasks: list[tuple[list[int], asyncio.Task[str]]] = []
+
+            for indices in groups.values():
                 if used >= budget:
                     warnings.append("Groq retry skipped: request limit reached.")
                     break
+                rep = indices[0]
                 used += 1
                 tasks.append(
                     (
-                        idx,
+                        indices,
                         asyncio.create_task(
-                            self._explain_one(semaphore, cookies[idx], classified[idx])
+                            self._explain_one(semaphore, cookies[rep], classified[rep])
                         ),
                     )
                 )
 
             if tasks:
-                gathered = await asyncio.gather(*(task for _i, task in tasks))
-                for (idx, _task), text in zip(tasks, gathered, strict=True):
-                    explanations[idx] = text
+                gathered = await asyncio.gather(*(task for _idxs, task in tasks))
+                for (indices, _task), text in zip(tasks, gathered, strict=True):
+                    for idx in indices:
+                        explanations[idx] = text
 
             return {
                 "explanations": explanations,
