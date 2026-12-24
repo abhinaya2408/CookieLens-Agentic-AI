@@ -7,23 +7,32 @@ from typing import Any
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
-from backend.database.repository import ScanHistoryRepository
-from backend.database.session import get_db, transaction
+from backend.database.session import get_db
+from backend.services.history_service import ScanHistoryService
 
 router = APIRouter(prefix="/api", tags=["history"])
 
 
+def get_history_service() -> ScanHistoryService:
+    """Provide the deterministic `ScanHistoryService`."""
+    return ScanHistoryService()
+
+
 @router.get("/history")
-def get_history(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
+def get_history(
+    db: Session = Depends(get_db),
+    history_service: ScanHistoryService = Depends(get_history_service),
+) -> list[dict[str, Any]]:
     """Return all scan history records in exact Spring Boot camelCase JSON format."""
-    repo = ScanHistoryRepository(db)
-    return [record.to_api_dict() for record in repo.find_all()]
+    return history_service.get_history(db)
 
 
 @router.delete("/history/{record_id}", status_code=204)
-def delete_history(record_id: int, db: Session = Depends(get_db)) -> Response:
+def delete_history(
+    record_id: int,
+    db: Session = Depends(get_db),
+    history_service: ScanHistoryService = Depends(get_history_service),
+) -> Response:
     """Delete a scan history record by ID, preserving original `204 No Content` parity."""
-    repo = ScanHistoryRepository(db)
-    with transaction(db):
-        repo.delete_by_id(record_id)
+    history_service.delete_history(db, record_id)
     return Response(status_code=204)

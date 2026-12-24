@@ -32,6 +32,7 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 20** — Agentic Privacy Policy Intelligence (`backend/agents/privacy_policy_agent.py`, LangGraph + Groq discovery/analysis, topic-coverage check, bounded additional retrieval, prompt-injection defense, and automated tests).
   - **Feature 21** — Result Verification & Corrective Workflow (`backend/agents/verification_agent.py`, deterministic cookie/policy verification, citation & unsupported-claim checks, bounded corrective routing, sanitized traces, and tests).
   - **Feature 22** — End-to-End Agentic AI Integration (`backend/workflows/end_to_end_graph.py`, `GET /api/scan`, `GET /api/history`, `DELETE /api/history/{id}`, policy routes wired through LangGraph, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and integration tests).
+  - **Feature 23** — Complete Scan History Management (`backend/services/history_service.py`, savepoint concurrent duplicate-insert recovery on `uk_website_url`, origin-only normalization, transaction management, and isolated DB tests).
 - **Next:** Vanilla HTML/CSS/JS web dashboard (`frontend/`) and Chrome Extension Manifest V3 (`extension/`) migration.
 
 ---
@@ -47,7 +48,7 @@ CookieLens-Agentic-Ai/
 │   ├── tools/               # LangGraph tools (detection, classify, party, risk, recommend, policy)
 │   ├── workflows/           # StateGraph orchestrators (cookielens_graph, end_to_end_graph)
 │   ├── routes/              # API routes (health, cookies, history, policy)
-│   ├── services/            # Detector, classifier, party, Groq, risk, rec, policy discovery/extraction/RAG/analysis
+│   ├── services/            # Detector, classifier, party, Groq, risk, rec, policy, history
 │   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
 │   └── utils/               # URL validation (SSRF defense) & Playwright security guards
 ├── frontend/                # HTML5 + CSS3 + Vanilla JS dashboard (Feature 9)

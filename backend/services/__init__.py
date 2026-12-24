@@ -40,6 +40,7 @@ from backend.services.groq_client import (
     build_policy_analysis_prompt,
     extract_chat_content,
 )
+from backend.services.history_service import ScanHistoryService
 from backend.services.policy_analysis import (
     PolicyAnalysisError,
     PolicyAnalysisResult,
@@ -189,6 +190,7 @@ __all__ = [
     "SAMESITE_NONE_RISK_DELTA",
     "SECONDS_PER_DAY",
     "SESSION_COOKIE_EXPIRES",
+    "ScanHistoryService",
     "THIRD_PARTY",
     "THIRD_PARTY_RISK_DELTA",
     "build_cookie_explanation_prompt",

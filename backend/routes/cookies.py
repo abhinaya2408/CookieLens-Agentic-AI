@@ -7,9 +7,8 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
-from backend.database.repository import ScanHistoryRepository, count_risk_levels
-from backend.database.session import get_db, transaction
-from backend.utils.url_validation import extract_origin
+from backend.database.session import get_db
+from backend.services.history_service import ScanHistoryService
 from backend.workflows.end_to_end_graph import AgenticOrchestrator
 
 router = APIRouter(prefix="/api", tags=["cookies"])
@@ -27,10 +26,16 @@ def get_orchestrator(request: Request) -> AgenticOrchestrator:
     return orchestrator
 
 
+def get_history_service() -> ScanHistoryService:
+    """Provide the deterministic `ScanHistoryService`."""
+    return ScanHistoryService()
+
+
 @router.get("/scan")
 async def scan_website(
     url: str = Query(..., description="Public HTTP or HTTPS website URL to scan."),
     orchestrator: AgenticOrchestrator = Depends(get_orchestrator),
+    history_service: ScanHistoryService = Depends(get_history_service),
     db: Session = Depends(get_db),
 ) -> list[dict[str, Any]]:
     """Scan website cookies via the multi-agent LangGraph workflow and save origin summary.
@@ -47,16 +52,5 @@ async def scan_website(
         raise HTTPException(status_code=status_code, detail=detail)
 
     cookies: list[dict[str, Any]] = result.final_response or []
-    origin = extract_origin(url)
-    low, medium, high = count_risk_levels(cookies)
-    repo = ScanHistoryRepository(db)
-    with transaction(db):
-        repo.upsert_scan(
-            website_url=origin,
-            total_cookies=len(cookies),
-            low_risk_cookies=low,
-            medium_risk_cookies=medium,
-            high_risk_cookies=high,
-        )
-
+    history_service.save_history(db, url, cookies)
     return cookies

@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.database.models import ScanHistory
@@ -68,7 +69,11 @@ class ScanHistoryRepository:
         medium_risk_cookies: int,
         high_risk_cookies: int,
     ) -> ScanHistory:
-        """Insert a new scan history record or update the existing one for `website_url`."""
+        """Insert a new scan history record or update the existing one for `website_url`.
+
+        Uses a savepoint (`begin_nested()`) so concurrent duplicate inserts violating
+        `uk_website_url` recover cleanly by re-reading and updating the existing row.
+        """
         existing = self.find_by_website_url(website_url)
         if existing is not None:
             existing.update_scan(
@@ -88,7 +93,26 @@ class ScanHistoryRepository:
             medium_risk_cookies=medium_risk_cookies,
             high_risk_cookies=high_risk_cookies,
         )
-        return self.save(record)
+        try:
+            with self._session.begin_nested():
+                self._session.add(record)
+                self._session.flush()
+            self._session.refresh(record)
+            return record
+        except IntegrityError:
+            # Concurrent transaction inserted the same website_url first; update it.
+            existing = self.find_by_website_url(website_url)
+            if existing is None:
+                raise
+            existing.update_scan(
+                total_cookies=total_cookies,
+                low_risk_cookies=low_risk_cookies,
+                medium_risk_cookies=medium_risk_cookies,
+                high_risk_cookies=high_risk_cookies,
+            )
+            self._session.flush()
+            self._session.refresh(existing)
+            return existing
 
     def delete_by_id(self, record_id: int) -> bool:
         """Delete a scan history record by ID; returns True if deleted, False if not found."""
