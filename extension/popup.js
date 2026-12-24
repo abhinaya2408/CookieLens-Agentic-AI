@@ -1737,6 +1737,60 @@ async function deleteWebsiteHistory(url, button) {
             }
         }
 
+        // Remove cached scan results for all deleted origins of this website
+
+        try {
+
+            if (typeof chrome !== 'undefined' && chrome.storage) {
+
+                const keysToRemove = new Set()
+
+                const candidateUrls = [
+                    url,
+                    ...matchingRecords.map(item => item.websiteUrl)
+                ]
+
+                candidateUrls.forEach(candidate => {
+
+                    try {
+
+                        keysToRemove.add(getScanStorageKey(candidate))
+
+                    } catch (keyError) {
+
+                        // Ignore malformed URL entries
+                    }
+                })
+
+                if (keysToRemove.size > 0 && chrome.storage.local) {
+
+                    await chrome.storage.local.remove(
+                        Array.from(keysToRemove)
+                    )
+                }
+
+                if (chrome.storage.session) {
+
+                    const { latestScan } =
+                        await chrome.storage.session.get('latestScan')
+
+                    if (latestScan &&
+                        latestScan.url &&
+                        getWebsiteKey(latestScan.url) === website) {
+
+                        await chrome.storage.session.remove('latestScan')
+                    }
+                }
+            }
+
+        } catch (storageError) {
+
+            console.error(
+                'Unable to clear cached scan results:',
+                storageError
+            )
+        }
+
         // Refresh dashboard
 
         await loadScanHistory()
@@ -1814,8 +1868,15 @@ async function restoreScanResults(url) {
 
         // Avoid showing another website's results
 
-        if (new URL(currentUrl).origin !==
-            new URL(url).origin) {
+        const targetOrigin = new URL(url).origin
+
+        if (new URL(currentUrl).origin !== targetOrigin) {
+
+            return false
+        }
+
+        if (savedScan.url &&
+            new URL(savedScan.url).origin !== targetOrigin) {
 
             return false
         }

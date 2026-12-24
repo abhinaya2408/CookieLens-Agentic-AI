@@ -39,6 +39,7 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 27** — Cookie Details & Interactive Filtering (verified exact web card & extension 7-column table/filter parity, purely local filtering, zero cookie values, and Node-backed filter tests).
   - **Feature 28** — Original Privacy Policy Dashboard (verified web `PolicyAnalyzer` & extension discovery/analysis/7-topic/fallback/evidence UIs, fixed missing `return` on invalid URL in `extension/popup.js`, hardened non-string LLM output & missing-evidence rendering with zero HTML injection, and added Node-backed tests).
   - **Feature 29** — Original Scan History Dashboard (verified web `ScanHistory` & extension dedupe/stats/risk-bar/delete-all UIs, added malformed-URL fallback in `getWebsiteKey` and `Array.isArray` guard in `frontend/js/history.js`, and added Node-backed + isolated SQLAlchemy API tests).
+  - **Feature 30** — Expanded Extension Dashboard & Persistent Caching (verified `Expand Analysis ⤢`, `chrome.storage.session` `latestScan` handoff, `chrome.storage.local` `cookielens_scan_<origin>` persistence/restoration with zero Groq/backend calls, cross-origin & tampered-cache isolation, and added cache cleanup on history deletion in `extension/popup.js` with Node-backed tests).
 - **Status:** Core backend, LangGraph multi-agent system, MySQL history, Chrome extension, and Vanilla web dashboard are migrated and tested!
 
 ---
