@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.services.policy_discovery import PolicyDiscoveryService
 from backend.services.policy_extraction import PolicyExtractionService
+from backend.services.policy_retrieval import PolicyRetrievalService
 
 
 class PolicyDiscoveryInput(BaseModel):
@@ -142,4 +143,72 @@ def build_policy_extraction_tool(service: PolicyExtractionService | None = None)
             "and returns visible policy text (marked as untrusted data) with character count."
         ),
         args_schema=PolicyExtractionInput,
+    )
+
+
+class PolicyRetrievalInput(BaseModel):
+    """Input schema for deterministic keyword-based privacy policy chunk retrieval."""
+
+    text: str = Field(..., description="Extracted privacy policy text (treated as untrusted data).")
+
+
+class PolicyRetrievalOutput(BaseModel):
+    """Typed output containing retrieved excerpts, scores, counts, and formatted context."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    total_characters: int = Field(..., alias="totalCharacters")
+    total_chunks: int = Field(..., alias="totalChunks")
+    retrieved_chunks: int = Field(..., alias="retrievedChunks")
+    evidence: list[str] = Field(default_factory=list)
+    scores: list[int] = Field(default_factory=list)
+    context: str = ""
+
+    def to_payload(self) -> dict[str, Any]:
+        return {
+            "totalCharacters": self.total_characters,
+            "totalChunks": self.total_chunks,
+            "retrievedChunks": self.retrieved_chunks,
+            "evidence": self.evidence,
+            "scores": self.scores,
+            "context": self.context,
+        }
+
+
+def run_policy_retrieval_tool(
+    text: str,
+    *,
+    service: PolicyRetrievalService | None = None,
+) -> PolicyRetrievalOutput:
+    """Run deterministic baseline keyword retrieval over extracted policy text."""
+    active_service = service or PolicyRetrievalService()
+    result = active_service.retrieve(text)
+    return PolicyRetrievalOutput(
+        totalCharacters=result.total_characters,
+        totalChunks=result.total_chunks,
+        retrievedChunks=result.retrieved_chunks,
+        evidence=result.evidence,
+        scores=result.scores,
+        context=result.context,
+    )
+
+
+def build_policy_retrieval_tool(service: PolicyRetrievalService | None = None) -> Any:
+    """Create a LangChain/LangGraph `StructuredTool` for baseline policy retrieval."""
+    from langchain_core.tools import StructuredTool
+
+    active_service = service or PolicyRetrievalService()
+
+    def _invoke(text: str) -> dict[str, Any]:
+        return run_policy_retrieval_tool(text, service=active_service).to_payload()
+
+    return StructuredTool.from_function(
+        func=_invoke,
+        name="retrieve_policy_excerpts",
+        description=(
+            "Splits privacy policy text into overlapping 1000-character chunks (150 overlap), "
+            "scores chunks against the 13 CookieLens privacy keywords, and returns the top 6 "
+            "relevant excerpts with numbered Excerpt context formatting."
+        ),
+        args_schema=PolicyRetrievalInput,
     )

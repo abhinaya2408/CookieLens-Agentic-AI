@@ -22,7 +22,8 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 9** — Deterministic cookie recommendation engine (`backend/services/recommendation.py`, `recommend_cookie_action` LangGraph tool, exact Java precedence/actions/reasons, and exhaustive parity tests).
   - **Feature 11** — Automatic privacy policy discovery (`backend/services/policy_discovery.py`, `GET /api/policy/discover?url=...`, `discover_privacy_policy` LangGraph tool, exact Java link scoring, and automated tests).
   - **Feature 12** — Privacy policy text extraction (`backend/services/policy_extraction.py`, `extract_privacy_policy_text` LangGraph tool, `3000ms` JS-render wait, untrusted-data flag, char-count-only logging, and mocked tests).
-- **Next:** Remaining features (Feature 10 `/api/scan` multi-agent workflow, RAG chunking/retrieval & `/api/policy/analyze`, frontend & extension migration).
+  - **Feature 13** — Privacy policy RAG retrieval (`backend/services/policy_retrieval.py`, `retrieve_policy_excerpts` LangGraph tool, exact `1000/150/6` & 13-keyword parity, opt-in secondary retrieval hook, and unit tests).
+- **Next:** Remaining features (multi-agent workflows, `/api/scan`, `/api/policy/analyze`, history API, frontend & extension migration).
 
 ---
 
@@ -37,7 +38,7 @@ CookieLens-Agentic-Ai/
 │   ├── tools/               # LangGraph tools (detection, classify, party, risk, recommend, policy)
 │   ├── workflows/           # LangGraph workflows (upcoming)
 │   ├── routes/              # API routes (health.py, policy.py -> /api/policy/discover)
-│   ├── services/            # Detector, classifier, party, Groq, risk, rec, policy discovery & extraction
+│   ├── services/            # Detector, classifier, party, Groq, risk, rec, policy discovery/extraction/RAG
 │   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
 │   └── utils/               # URL validation (SSRF defense) & Playwright security guards
 ├── frontend/                # HTML5 + CSS3 + Vanilla JS dashboard (Feature 9)

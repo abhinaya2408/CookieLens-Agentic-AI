@@ -29,10 +29,14 @@ from backend.tools.policy_tools import (
     PolicyDiscoveryOutput,
     PolicyExtractionInput,
     PolicyExtractionOutput,
+    PolicyRetrievalInput,
+    PolicyRetrievalOutput,
     build_policy_discovery_tool,
     build_policy_extraction_tool,
+    build_policy_retrieval_tool,
     run_policy_discovery_tool,
     run_policy_extraction_tool,
+    run_policy_retrieval_tool,
 )
 
 __all__ = [
@@ -46,6 +50,8 @@ __all__ = [
     "PolicyDiscoveryOutput",
     "PolicyExtractionInput",
     "PolicyExtractionOutput",
+    "PolicyRetrievalInput",
+    "PolicyRetrievalOutput",
     "PrivacyRiskInput",
     "PrivacyRiskOutput",
     "RecommendationInput",
@@ -55,6 +61,7 @@ __all__ = [
     "build_cookie_party_tool",
     "build_policy_discovery_tool",
     "build_policy_extraction_tool",
+    "build_policy_retrieval_tool",
     "build_privacy_risk_tool",
     "build_recommendation_tool",
     "run_cookie_classification_tool",
@@ -62,6 +69,7 @@ __all__ = [
     "run_cookie_party_tool",
     "run_policy_discovery_tool",
     "run_policy_extraction_tool",
+    "run_policy_retrieval_tool",
     "run_privacy_risk_tool",
     "run_recommendation_tool",
 ]

@@ -277,6 +277,16 @@ Source: `RecommendationService.java` (evaluated in exact order).
   - For missing info say: `Not found in retrieved excerpts.`
   - Refer to excerpt numbers as evidence; limit report to `400` words.
 
+### Baseline Keyword-Based RAG vs. Proposed Agent-Controlled Retrieval
+
+| Aspect | Existing Keyword-Based RAG (Baseline Parity) | Proposed Agent-Controlled Retrieval (Opt-In Workflow) |
+|---|---|---|
+| Chunking | Fixed `1000` chars, `150` overlap (step `850`) | Same local chunks (no paid embeddings or vector DB) |
+| Initial pass | Exact 13 keywords, `score > 0`, top `6`, stable sort | Runs the exact same baseline pass first |
+| When evidence is sparse | Stops at 6 excerpts; missing sections state `"Not found in retrieved excerpts."` | Verification/Policy Agent may call `retrieve_additional_chunks(...)` with targeted extra keywords (e.g., `gdpr`, `ccpa`, `opt-out`, `storage`) to fetch unseen excerpts |
+| Evidence cap & cost | Fixed 6 chunks | Strictly bounded additional chunks (default `<= 4`, bounded retry loop) to prevent LLM bloat |
+| Determinism & parity | Identical output to `PolicyRetrievalService.java` | Baseline remains unchanged; secondary retrieval is explicitly opt-in |
+
 ### Cookie Explanation Prompt (`GroqService.java`)
 - Sends **only**: `name`, `domain`, `category`, `party` (never `value`).
 - Instructs Groq to treat cookie metadata as data (not instructions), avoid inventing facts, mention uncertainty, limit to `60` words.
@@ -512,6 +522,7 @@ These were identified directly in the original source code. None will be silentl
 - [x] **Feature 9 — Cookie Recommendation Engine:** `backend/services/recommendation.py` translating `RecommendationService.java` verbatim (exact rule precedence, `Accept`/`Reject`/`Customize` actions & advisory reasons), reusable LangGraph `StructuredTool` (`recommend_cookie_action`), and exhaustive parity tests (`test_recommendation.py`).
 - [x] **Feature 11 — Automatic Privacy Policy Discovery:** `backend/services/policy_discovery.py` translating `PolicyDiscoveryService.java` verbatim (exact cumulative link scoring, relative-to-absolute resolution, tie-breaking, invalid-candidate skipping), `GET /api/policy/discover?url=...` returning `{"policyUrl": "..."}` (`backend/routes/policy.py`), reusable LangGraph `StructuredTool` (`discover_privacy_policy`), and automated tests (`test_policy_discovery.py`).
 - [x] **Feature 12 — Privacy Policy Text Extraction:** `backend/services/policy_extraction.py` migrating `PolicyExtractionService.java` (isolated hardened Chromium context, `3000ms` wait, `body.inner_text()`, final URL re-validation, empty-content error, safety char cap, untrusted-data marking, char-count-only logging), reusable LangGraph `StructuredTool` (`extract_privacy_policy_text`), and mocked unit tests (`test_policy_extraction.py`).
+- [x] **Feature 13 — Privacy Policy RAG Retrieval:** `backend/services/policy_retrieval.py` preserving exact `1000` chunk / `150` overlap / 13-keyword / top-`6` / stable-sort / `"Excerpt N:\n...\n\n"` context parity with `PolicyRetrievalService.java` & `PolicyAnalysisService.java`; opt-in `retrieve_additional_chunks()` helper for future agent expansion; reusable LangGraph `StructuredTool` (`retrieve_policy_excerpts`); unit tests (`test_policy_retrieval.py`).
 - [ ] **Feature 3 — Deterministic Cookie Intelligence Services:** Classifier, party identification, risk scoring, recommendation + parity unit tests matching Java outputs identically.
 - [ ] **Feature 4 — MySQL & Scan History API:** SQLAlchemy `scan_history` model (`uk_website_url`), duplicate-safe upsert, `/api/history`, `DELETE /api/history/{id}` + tests on `cookielens_test`.
 - [ ] **Feature 5 — Playwright Safe Browser Automation:** Cookie scanning with route validation, timeout budgets, zero cookie-value leakage + mocked/local fixture tests.
