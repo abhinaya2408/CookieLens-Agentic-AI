@@ -29,6 +29,7 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 17** — Agentic Cookie Detection (`backend/agents/cookie_detection_agent.py`, Observe → Decide → Act → Evaluate LangGraph cycle, honest zero-cookie/access-restriction handling, bounded retries/deadlines, and observation-branching tests).
   - **Feature 18** — Cookie Intelligence Agent (`backend/agents/cookie_intelligence_agent.py`, deterministic classify/party + bounded Groq explanations, unknown-cookie uncertainty, quota/concurrency limits, and retry/fallback tests).
   - **Feature 19** — Privacy Risk and Recommendation Agent (`backend/agents/privacy_risk_agent.py`, deterministic scoring/recommendation coordination, invariant verification, missing-input routing back to earlier tools, zero LLM calls, and parity tests).
+  - **Feature 20** — Agentic Privacy Policy Intelligence (`backend/agents/privacy_policy_agent.py`, LangGraph + Groq discovery/analysis, topic-coverage check, bounded additional retrieval, prompt-injection defense, and automated tests).
 - **Next:** Remaining features (wire `/api/scan` & `/api/history` API routes, frontend & extension migration).
 
 ---
@@ -40,7 +41,7 @@ CookieLens-Agentic-Ai/
 ├── backend/
 │   ├── main.py              # FastAPI app, CORS, lifespan, error handler, :8080 entrypoint
 │   ├── config.py            # Environment-based Pydantic configuration & safe summary
-│   ├── agents/              # State, Registry, Supervisor, Detection, Intelligence & Risk Agents
+│   ├── agents/              # State, Registry, Supervisor, Detection, Intelligence, Risk & Policy Agents
 │   ├── tools/               # LangGraph tools (detection, classify, party, risk, recommend, policy)
 │   ├── workflows/           # Compiled LangGraph StateGraph with 3 isolated paths & bounded retries
 │   ├── routes/              # API routes (health.py, policy.py -> /discover & /analyze)

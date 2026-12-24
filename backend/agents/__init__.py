@@ -13,6 +13,13 @@ from backend.agents.cookie_intelligence_agent import (
     CookieIntelligenceAgent,
     CookieIntelligenceState,
 )
+from backend.agents.privacy_policy_agent import (
+    TOPIC_EVIDENCE_KEYWORDS,
+    PrivacyPolicyAgent,
+    PrivacyPolicyAgentState,
+    evaluate_topic_coverage,
+    targeted_keywords_for_topics,
+)
 from backend.agents.privacy_risk_agent import (
     PrivacyRiskAgentState,
     PrivacyRiskRecommendationAgent,
@@ -62,10 +69,13 @@ __all__ = [
     "FORBIDDEN_STATE_KEYS",
     "OperationType",
     "PolicySummaryInput",
+    "PrivacyPolicyAgent",
+    "PrivacyPolicyAgentState",
     "PrivacyRiskAgentState",
     "PrivacyRiskRecommendationAgent",
     "SupervisorDecision",
     "SupervisorState",
+    "TOPIC_EVIDENCE_KEYWORDS",
     "ToolPermissionError",
     "UNKNOWN_UNCERTAINTY_NOTE",
     "VALID_OPERATIONS",
@@ -78,10 +88,12 @@ __all__ = [
     "create_initial_state",
     "decide_detection_action",
     "deterministic_supervisor_decision",
+    "evaluate_topic_coverage",
     "inspect_required_fields",
     "parse_llm_decision_json",
     "sanitize_state_cookies",
     "state_contains_forbidden_keys",
+    "targeted_keywords_for_topics",
     "validate_supervisor_decision",
     "verify_risk_and_recommendation",
 ]
