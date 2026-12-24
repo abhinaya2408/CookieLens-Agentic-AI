@@ -1061,6 +1061,8 @@ async function analyzePrivacyPolicy() {
 
     policyStatus.textContent = error.message
 
+    return
+
 }
     analyzeBtn.disabled = true
     detectBtn.disabled = true
@@ -1151,7 +1153,9 @@ function displayPolicyResults(data) {
 
     ]
 
-    const analysis = data.analysis || ''
+    const analysis = typeof data.analysis === 'string'
+        ? data.analysis
+        : ''
 
     const lines = analysis.split('\n')
 
@@ -1273,38 +1277,54 @@ function displayPolicyResults(data) {
     statistics.className = 'technical-stats'
 
     statistics.textContent =
-        'Extracted characters: ' + data.totalCharacters
-        + ' | Retrieved chunks: ' + data.retrievedChunks
+        'Extracted characters: ' + (typeof data.totalCharacters === 'number' ? data.totalCharacters : 0)
+        + ' | Retrieved chunks: ' + (typeof data.retrievedChunks === 'number' ? data.retrievedChunks : 0)
 
     evidenceSection.appendChild(statistics)
 
     // Retrieved policy excerpts
 
-    const evidence = data.evidence || []
+    const evidence = Array.isArray(data.evidence) ? data.evidence : []
 
-    evidence.forEach((chunk, index) => {
+    if (evidence.length === 0) {
 
-        const card =
-            document.createElement('div')
+        const emptyNote = document.createElement('p')
 
-        card.className = 'evidence-card'
+        emptyNote.className = 'disclaimer'
 
-        const title =
-            document.createElement('h3')
+        emptyNote.textContent =
+            'No supporting policy excerpts were retrieved.'
 
-        title.textContent =
-            'Excerpt ' + (index + 1)
+        evidenceSection.appendChild(emptyNote)
 
-        const content =
-            document.createElement('p')
+    } else {
 
-        content.textContent = chunk
+        evidence.forEach((chunk, index) => {
 
-        card.append(title, content)
+            const card =
+                document.createElement('div')
 
-        evidenceSection.appendChild(card)
+            card.className = 'evidence-card'
 
-    })
+            const title =
+                document.createElement('h3')
+
+            title.textContent =
+                'Excerpt ' + (index + 1)
+
+            const content =
+                document.createElement('p')
+
+            content.textContent =
+                typeof chunk === 'string' ? chunk : ''
+
+            card.append(title, content)
+
+            evidenceSection.appendChild(card)
+
+        })
+
+    }
 
     container.appendChild(evidenceSection)
 

@@ -55,17 +55,33 @@
         }
 
         if (state.policy) {
+          const totalChars =
+            typeof state.policy.totalCharacters === 'number'
+              ? state.policy.totalCharacters
+              : 0;
+          const chunkCount =
+            typeof state.policy.retrievedChunks === 'number'
+              ? state.policy.retrievedChunks
+              : 0;
+          const analysisText =
+            typeof state.policy.analysis === 'string'
+              ? state.policy.analysis
+              : '';
+          const evidenceList = Array.isArray(state.policy.evidence)
+            ? state.policy.evidence
+            : [];
+
           const stats = document.createElement('div');
           stats.className = 'policy-stats';
           stats.append(
             window.CookieLensCharts.createStatCard(
               'Characters Extracted',
-              state.policy.totalCharacters,
+              totalChars,
               ''
             ),
             window.CookieLensCharts.createStatCard(
               'Retrieved Chunks',
-              state.policy.retrievedChunks,
+              chunkCount,
               ''
             )
           );
@@ -77,7 +93,7 @@
           reportTitle.textContent = 'AI Privacy Policy Report';
           const reportBody = document.createElement('div');
           reportBody.className = 'policy-analysis';
-          reportBody.textContent = state.policy.analysis || '';
+          reportBody.textContent = analysisText;
           reportCard.append(reportTitle, reportBody);
           dynamicArea.appendChild(reportCard);
 
@@ -90,15 +106,22 @@
             'Relevant privacy policy excerpts used to generate the AI report.';
           evidenceCard.append(evTitle, evDesc);
 
-          (state.policy.evidence || []).forEach((text, index) => {
-            const details = document.createElement('details');
-            const summary = document.createElement('summary');
-            summary.textContent = `Retrieved Excerpt ${index + 1}`;
-            const p = document.createElement('p');
-            p.textContent = text;
-            details.append(summary, p);
-            evidenceCard.appendChild(details);
-          });
+          if (evidenceList.length === 0) {
+            const emptyEv = document.createElement('p');
+            emptyEv.className = 'note';
+            emptyEv.textContent = 'No supporting policy excerpts were retrieved.';
+            evidenceCard.appendChild(emptyEv);
+          } else {
+            evidenceList.forEach((text, index) => {
+              const details = document.createElement('details');
+              const summary = document.createElement('summary');
+              summary.textContent = `Retrieved Excerpt ${index + 1}`;
+              const p = document.createElement('p');
+              p.textContent = typeof text === 'string' ? text : '';
+              details.append(summary, p);
+              evidenceCard.appendChild(details);
+            });
+          }
           dynamicArea.appendChild(evidenceCard);
 
           const note = document.createElement('p');
