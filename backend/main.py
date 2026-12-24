@@ -18,7 +18,9 @@ from backend.database.session import (
     create_db_engine,
     create_session_factory,
 )
+from backend.routes.cookies import router as cookies_router
 from backend.routes.health import router as health_router
+from backend.routes.history import router as history_router
 from backend.routes.policy import router as policy_router
 from backend.utils.url_validation import UrlValidationError
 
@@ -108,6 +110,8 @@ def create_app(
         )
 
     application.include_router(health_router)
+    application.include_router(cookies_router)
+    application.include_router(history_router)
     application.include_router(policy_router)
     return application
 

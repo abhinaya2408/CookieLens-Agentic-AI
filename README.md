@@ -31,7 +31,8 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 19** — Privacy Risk and Recommendation Agent (`backend/agents/privacy_risk_agent.py`, deterministic scoring/recommendation coordination, invariant verification, missing-input routing back to earlier tools, zero LLM calls, and parity tests).
   - **Feature 20** — Agentic Privacy Policy Intelligence (`backend/agents/privacy_policy_agent.py`, LangGraph + Groq discovery/analysis, topic-coverage check, bounded additional retrieval, prompt-injection defense, and automated tests).
   - **Feature 21** — Result Verification & Corrective Workflow (`backend/agents/verification_agent.py`, deterministic cookie/policy verification, citation & unsupported-claim checks, bounded corrective routing, sanitized traces, and tests).
-- **Next:** Remaining features (wire `/api/scan` & `/api/history` API routes, frontend & extension migration).
+  - **Feature 22** — End-to-End Agentic AI Integration (`backend/workflows/end_to_end_graph.py`, `GET /api/scan`, `GET /api/history`, `DELETE /api/history/{id}`, policy routes wired through LangGraph, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and integration tests).
+- **Next:** Vanilla HTML/CSS/JS web dashboard (`frontend/`) and Chrome Extension Manifest V3 (`extension/`) migration.
 
 ---
 
@@ -44,8 +45,8 @@ CookieLens-Agentic-Ai/
 │   ├── config.py            # Environment-based Pydantic configuration & safe summary
 │   ├── agents/              # State, Registry, Supervisor & all specialized + Verification Agents
 │   ├── tools/               # LangGraph tools (detection, classify, party, risk, recommend, policy)
-│   ├── workflows/           # Compiled LangGraph StateGraph with 3 isolated paths & bounded retries
-│   ├── routes/              # API routes (health.py, policy.py -> /discover & /analyze)
+│   ├── workflows/           # StateGraph orchestrators (cookielens_graph, end_to_end_graph)
+│   ├── routes/              # API routes (health, cookies, history, policy)
 │   ├── services/            # Detector, classifier, party, Groq, risk, rec, policy discovery/extraction/RAG/analysis
 │   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
 │   └── utils/               # URL validation (SSRF defense) & Playwright security guards
@@ -53,6 +54,7 @@ CookieLens-Agentic-Ai/
 ├── extension/               # Chrome Extension Manifest V3 (Feature 10)
 ├── tests/                   # Pytest suite (test_config.py, test_health.py)
 ├── docs/
+│   ├── ARCHITECTURE.md      # Implemented multi-agent LangGraph diagram & example traces
 │   ├── FEATURE_PARITY.md    # Complete reference analysis & migration specification
 │   └── SECURITY.md          # Browser security controls & remaining SSRF limitations
 ├── .env.example             # Environment variable placeholders (no real secrets)

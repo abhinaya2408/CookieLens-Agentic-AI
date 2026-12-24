@@ -27,7 +27,6 @@ from backend.agents.state import VALID_OPERATIONS
 from backend.services.groq_client import GroqService
 from backend.utils.browser_security import validate_agent_target_url
 from backend.utils.url_validation import UrlValidationError, UrlValidator
-from backend.workflows.cookielens_graph import run_cookielens_workflow
 
 logger = logging.getLogger("cookielens.supervisor")
 
@@ -418,6 +417,8 @@ class CookieLensSupervisor:
                     "observation_summary": f"URL validation rejected target: {exc}",
                     "terminated_reason": "invalid_url",
                 }
+
+            from backend.workflows.cookielens_graph import run_cookielens_workflow
 
             result = await run_cookielens_workflow(
                 operation,
