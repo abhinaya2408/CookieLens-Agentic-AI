@@ -24,6 +24,12 @@ from backend.tools.cookie_detection_tool import (
     build_cookie_detection_tool,
     run_cookie_detection_tool,
 )
+from backend.tools.policy_tools import (
+    PolicyDiscoveryInput,
+    PolicyDiscoveryOutput,
+    build_policy_discovery_tool,
+    run_policy_discovery_tool,
+)
 
 __all__ = [
     "CookieClassificationInput",
@@ -32,6 +38,8 @@ __all__ = [
     "CookieDetectionOutput",
     "CookiePartyInput",
     "CookiePartyOutput",
+    "PolicyDiscoveryInput",
+    "PolicyDiscoveryOutput",
     "PrivacyRiskInput",
     "PrivacyRiskOutput",
     "RecommendationInput",
@@ -39,10 +47,13 @@ __all__ = [
     "build_cookie_classification_tool",
     "build_cookie_detection_tool",
     "build_cookie_party_tool",
+    "build_policy_discovery_tool",
     "build_privacy_risk_tool",
     "build_recommendation_tool",
     "run_cookie_classification_tool",
+    "run_cookie_detection_tool",
     "run_cookie_party_tool",
+    "run_policy_discovery_tool",
     "run_privacy_risk_tool",
     "run_recommendation_tool",
 ]

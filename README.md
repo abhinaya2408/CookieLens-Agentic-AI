@@ -20,7 +20,8 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 7** — Groq AI integration (`backend/services/groq_client.py`, prompt-injection boundaries, timeouts, `429`/5xx retries, safe logging, original fallbacks, and mocked unit tests).
   - **Feature 8** — Deterministic privacy risk scoring (`backend/services/privacy_risk.py`, `calculate_privacy_risk` LangGraph tool, exact Java weights/thresholds/cap, and controlled-clock parity tests).
   - **Feature 9** — Deterministic cookie recommendation engine (`backend/services/recommendation.py`, `recommend_cookie_action` LangGraph tool, exact Java precedence/actions/reasons, and exhaustive parity tests).
-- **Next:** Feature 10 — LangGraph multi-agent cookie scan workflow & `/api/scan`.
+  - **Feature 11** — Automatic privacy policy discovery (`backend/services/policy_discovery.py`, `GET /api/policy/discover?url=...`, `discover_privacy_policy` LangGraph tool, exact Java link scoring, and automated tests).
+- **Next:** Remaining features (Feature 10 `/api/scan` multi-agent workflow, Feature 12 RAG policy analysis, frontend & extension migration).
 
 ---
 
@@ -32,10 +33,10 @@ CookieLens-Agentic-Ai/
 │   ├── main.py              # FastAPI app, CORS, lifespan, error handler, :8080 entrypoint
 │   ├── config.py            # Environment-based Pydantic configuration & safe summary
 │   ├── agents/              # LangGraph agents (upcoming)
-│   ├── tools/               # LangGraph tools (detection, classify, party, risk, recommend)
+│   ├── tools/               # LangGraph tools (detection, classify, party, risk, recommend, policy)
 │   ├── workflows/           # LangGraph workflows (upcoming)
-│   ├── routes/              # API routes (health.py -> GET /api/hello)
-│   ├── services/            # Detector, classifier, party, Groq, risk, recommendation
+│   ├── routes/              # API routes (health.py, policy.py -> /api/policy/discover)
+│   ├── services/            # Detector, classifier, party, Groq, risk, recommendation, policy discovery
 │   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
 │   └── utils/               # URL validation (SSRF defense) & Playwright security guards
 ├── frontend/                # HTML5 + CSS3 + Vanilla JS dashboard (Feature 9)
