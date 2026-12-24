@@ -1,75 +1,244 @@
-# CookieLens — Agentic AI Edition
+<p align="center">
+  <img src="extension/icons/icon128.png" alt="CookieLens Logo" width="88" />
+</p>
 
-**Understand your cookies. Know your risks. Control your privacy.**
+<h1 align="center">CookieLens</h1>
 
-This project converts the original **CookieLens** application (Spring Boot + React) into a **genuine Agentic AI-powered Cookie Intelligence and Privacy Assistant** built with **Python, FastAPI, LangGraph, Groq API, Playwright Python, MySQL, SQLAlchemy, HTML5/CSS3/Vanilla JavaScript, and Chrome Extension Manifest V3** — while preserving exact feature, API, database schema, and visual parity.
+<p align="center">
+  <strong>AI-Powered Cookie Intelligence and Privacy Assistant (Agentic AI Edition)</strong>
+</p>
 
-> **Reference Policy:** The original `../CookieLens` project is treated strictly as a read-only reference. All development, tests, dependencies, and Git history live exclusively inside `CookieLens-Agentic-Ai`.
-
----
-
-## Current Status
-
-- **Completed:**
-  - **Feature 1** — Original CookieLens project analysis & parity documentation ([docs/FEATURE_PARITY.md](docs/FEATURE_PARITY.md)).
-  - **Feature 2** — Python & FastAPI project initialization (`backend/main.py`, `backend/config.py`, `GET /api/hello`, strict CORS, lifespan handling, `.env.example`, `requirements.txt`, virtual environment, and automated tests).
-  - **Feature 3** — MySQL database integration using SQLAlchemy + PyMySQL (`backend/database/`, connection pooling, `ScanHistory` ORM parity, `ScanHistoryRepository`, `get_db` dependency, transaction management, safe failure handling, and isolated tests).
-  - **Feature 4** — URL validation & browser security (`backend/utils/url_validation.py`, `backend/utils/browser_security.py`, HTTP `400` handler, [docs/SECURITY.md](docs/SECURITY.md), and unit tests).
-  - **Feature 5** — Playwright cookie detection (`backend/services/cookie_detector.py`, reusable LangGraph tool `backend/tools/cookie_detection_tool.py`, immediate cookie value removal, and mocked unit tests).
-  - **Feature 6** — Deterministic cookie classification & party identification (`backend/services/cookie_classifier.py`, `backend/services/cookie_party.py`, `backend/tools/cookie_analysis_tools.py`, and parity tests).
-  - **Feature 7** — Groq AI integration (`backend/services/groq_client.py`, prompt-injection boundaries, timeouts, `429`/5xx retries, safe logging, original fallbacks, and mocked unit tests).
-  - **Feature 8** — Deterministic privacy risk scoring (`backend/services/privacy_risk.py`, `calculate_privacy_risk` LangGraph tool, exact Java weights/thresholds/cap, and controlled-clock parity tests).
-  - **Feature 9** — Deterministic cookie recommendation engine (`backend/services/recommendation.py`, `recommend_cookie_action` LangGraph tool, exact Java precedence/actions/reasons, and exhaustive parity tests).
-  - **Feature 11** — Automatic privacy policy discovery (`backend/services/policy_discovery.py`, `GET /api/policy/discover?url=...`, `discover_privacy_policy` LangGraph tool, exact Java link scoring, and automated tests).
-  - **Feature 12** — Privacy policy text extraction (`backend/services/policy_extraction.py`, `extract_privacy_policy_text` LangGraph tool, `3000ms` JS-render wait, untrusted-data flag, char-count-only logging, and mocked tests).
-  - **Feature 13** — Privacy policy RAG retrieval (`backend/services/policy_retrieval.py`, `retrieve_policy_excerpts` LangGraph tool, exact `1000/150/6` & 13-keyword parity, opt-in secondary retrieval hook, and unit tests).
-  - **Feature 14** — Complete privacy policy analysis API (`backend/services/policy_analysis.py`, `GET /api/policy/analyze?url=...`, exact 5-key contract, prompt-injection defense, fallback parity, and automated tests).
-  - **Feature 15** — LangGraph Agentic AI foundation (`backend/agents/{state,registry,nodes}.py`, `backend/workflows/cookielens_graph.py`, strict per-workflow tool permissions, 3 separate graph paths, bounded retries/recursion, and automated routing tests).
-  - **Feature 16** — CookieLens Supervisor Agent (`backend/agents/supervisor.py`, validated structured LLM decisions, strict operation/tool allowlists, deterministic fallback, step/retry/deadline limits, and routing tests).
-  - **Feature 17** — Agentic Cookie Detection (`backend/agents/cookie_detection_agent.py`, Observe → Decide → Act → Evaluate LangGraph cycle, honest zero-cookie/access-restriction handling, bounded retries/deadlines, and observation-branching tests).
-  - **Feature 18** — Cookie Intelligence Agent (`backend/agents/cookie_intelligence_agent.py`, deterministic classify/party + bounded Groq explanations, unknown-cookie uncertainty, quota/concurrency limits, and retry/fallback tests).
-  - **Feature 19** — Privacy Risk and Recommendation Agent (`backend/agents/privacy_risk_agent.py`, deterministic scoring/recommendation coordination, invariant verification, missing-input routing back to earlier tools, zero LLM calls, and parity tests).
-  - **Feature 20** — Agentic Privacy Policy Intelligence (`backend/agents/privacy_policy_agent.py`, LangGraph + Groq discovery/analysis, topic-coverage check, bounded additional retrieval, prompt-injection defense, and automated tests).
-  - **Feature 21** — Result Verification & Corrective Workflow (`backend/agents/verification_agent.py`, deterministic cookie/policy verification, citation & unsupported-claim checks, bounded corrective routing, sanitized traces, and tests).
-  - **Feature 22** — End-to-End Agentic AI Integration (`backend/workflows/end_to_end_graph.py`, `GET /api/scan`, `GET /api/history`, `DELETE /api/history/{id}`, policy routes wired through LangGraph, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and integration tests).
-  - **Feature 23** — Complete Scan History Management (`backend/services/history_service.py`, savepoint concurrent duplicate-insert recovery on `uk_website_url`, origin-only normalization, transaction management, and isolated DB tests).
-  - **Feature 24** — Original Chrome Extension Migration (`extension/`, byte-for-byte original icons/manifest/HTML/CSS, verified XSS-safe `popup.js`, minimal backend error copy update).
-  - **Feature 25** — Pixel-Faithful Web Dashboard Migration (`frontend/`, pure HTML5/CSS3/Vanilla JS + SVG donut/bar charts, byte-for-byte `favicon.svg`, zero React/JSX/`innerHTML`, served by FastAPI on `localhost:8080`).
-  - **Feature 26** — Original Charts & Analytics Migration (`frontend/js/charts.js` pure calculation helpers, category horizontal bar chart parity CSS, zero-cookie safety, and Node-backed calculation tests).
-  - **Feature 27** — Cookie Details & Interactive Filtering (verified exact web card & extension 7-column table/filter parity, purely local filtering, zero cookie values, and Node-backed filter tests).
-  - **Feature 28** — Original Privacy Policy Dashboard (verified web `PolicyAnalyzer` & extension discovery/analysis/7-topic/fallback/evidence UIs, fixed missing `return` on invalid URL in `extension/popup.js`, hardened non-string LLM output & missing-evidence rendering with zero HTML injection, and added Node-backed tests).
-  - **Feature 29** — Original Scan History Dashboard (verified web `ScanHistory` & extension dedupe/stats/risk-bar/delete-all UIs, added malformed-URL fallback in `getWebsiteKey` and `Array.isArray` guard in `frontend/js/history.js`, and added Node-backed + isolated SQLAlchemy API tests).
-  - **Feature 30** — Expanded Extension Dashboard & Persistent Caching (verified `Expand Analysis ⤢`, `chrome.storage.session` `latestScan` handoff, `chrome.storage.local` `cookielens_scan_<origin>` persistence/restoration with zero Groq/backend calls, cross-origin & tampered-cache isolation, and added cache cleanup on history deletion in `extension/popup.js` with Node-backed tests).
-  - **Feature 31** — End-to-End Error Handling & Reliability (sanitized `503`/`500`/`504`/`400` responses, workflow exception & recursion-limit guards, strict route output validation preventing false `200`s, `504` handling in `extension/popup.js`, documented security differences in [docs/SECURITY.md](docs/SECURITY.md), and end-to-end failure tests).
-  - **Feature 32** — Complete Feature Parity Testing ([docs/TEST_REPORT.md](docs/TEST_REPORT.md) with actual results: `391 passed, 0 failed, 0 skipped, 0 warnings`, `pip check` clean, 5/5 JS syntax OK, 8/8 SHA-256 asset matches, and honestly documented live smoke-test blockers).
-  - **Feature 33** — Complete Visual Parity Verification ([docs/VISUAL_PARITY.md](docs/VISUAL_PARITY.md) — 11 headless Chromium side-by-side screenshot pairs, 8/8 exact SHA-256 asset hashes, 4 chart diffs fixed reducing diff ~31%, 9/11 screens at `0.0%` diff, remaining chart diffs honestly documented).
-  - **Feature 34** — Security & Performance Review ([docs/SECURITY_AND_PERFORMANCE.md](docs/SECURITY_AND_PERFORMANCE.md) — 56-file secret/sink/stack scan clean, Groq metadata deduplication in `CookieIntelligenceAgent`, Playwright/DB pooling audit, and public-deployment SSRF requirements).
-- **Status:** Core backend, LangGraph multi-agent system, MySQL history, Chrome extension, and Vanilla web dashboard are migrated and tested!
+<p align="center">
+  Understand your cookies. Know your risks. Control your privacy.
+</p>
 
 ---
 
-## Project Structure
+## Problem Statement
+
+Modern websites set numerous browser cookies and link to lengthy privacy policies written in complex legal language. Everyday users struggle to tell which cookies are essential versus tracking-oriented, how cookie security flags affect privacy risk, and what a website actually collects, shares, or retains.
+
+## Proposed Solution
+
+CookieLens is an **Agentic AI-powered privacy analysis application** that automates website cookie inspection, deterministic risk assessment, consent recommendations, and Retrieval-Augmented Generation (RAG) privacy policy summarization across both a web dashboard and a Chrome extension (Manifest V3).
+
+This project preserves full functional, API, database schema, and visual parity with the original Spring Boot + React CookieLens application while migrating the backend to **Python, FastAPI, LangGraph, Playwright Python, SQLAlchemy, and MySQL** and replacing React with **pure HTML5, CSS3, and vanilla JavaScript**.
+
+---
+
+## Original vs. Agentic AI Architecture
+
+| Aspect | Original CookieLens (Spring Boot + React) | CookieLens Agentic AI (FastAPI + LangGraph) |
+|---|---|---|
+| Backend runtime | Java 25, Spring Boot 4.2, Maven | Python 3.11+, FastAPI, Uvicorn |
+| Web frontend | React 19, Vite 8, Recharts 3.11 | Pure HTML5, CSS3, Vanilla JavaScript, Vanilla SVG |
+| Chrome extension | Manifest V3 (`popup.html/css/js`, icons) | Manifest V3 (same assets, hardened safety checks) |
+| Orchestration | Fixed linear Java service sequence | LangGraph multi-agent state graph with conditional routing |
+| Error recovery | Immediate exception to HTTP `400` | Observe/decide/act/evaluate cycles, bounded retries, deadlines (`504`), recursion guard (`500`) |
+| LLM usage | Direct sequential Groq HTTP calls | Least-privilege tool execution, prompt-injection XML boundaries, `(name, domain, category, party)` deduplication |
+| Result validation | Assumed valid service return | Dedicated `VerificationAgent` checking deterministic parity, citation bounds, and forbidden cookie-value keys |
+| Database access | Spring Data JPA / Hibernate (`scan_history`) | SQLAlchemy + PyMySQL preserving exact `scan_history` schema and `uk_website_url` (outside LLM tools) |
+
+---
+
+## Implemented Features
+
+- **Website Cookie Scanning:** Hardened headless Chromium detection with URL/DNS/redirect validation, service worker blocking, download blocking, and immediate cookie value removal.
+- **Deterministic Classification and Party Identification:** Exact rule-order parity for `Essential`, `Functional`, `Analytics`, `Advertising`, and `Unknown`, plus `First-party` / `Third-party` detection.
+- **Deterministic Privacy Risk Scoring:** Additive `0..100` score across category, party, `Secure`, `HttpOnly`, `SameSite`, and expiration (`> 365` days), mapped to `Low`, `Medium`, and `High`.
+- **Advisory Consent Recommendations:** Exact precedence rules producing `Accept`, `Reject`, or `Customize` with corresponding human-readable reasons. Never automatically blocks or modifies cookies.
+- **AI Cookie Explanations:** Plain-English explanations (`<= 60` words) via Groq using metadata only (`name`, `domain`, `category`, `party`). Duplicate metadata tuples are deduplicated before calling Groq.
+- **Automatic Privacy Policy Discovery:** Cumulative link scoring over `a[href]` elements returning `{"policyUrl": "..."}`.
+- **Privacy Policy Extraction and Keyword RAG:** Extracts rendered text, chunks with `1000` characters and `150` overlap, ranks against 13 privacy keywords, retrieves top `6` excerpts, and supports bounded additional retrieval when key topics are missing.
+- **Grounded Privacy Policy Analysis:** Summarizes retrieved excerpts with Groq under anti-prompt-injection XML delimiters and displays numbered supporting evidence.
+- **LangGraph Multi-Agent Orchestration:** Supervisor, Cookie Detection, Cookie Intelligence, Privacy Risk and Recommendation, Privacy Policy, and Verification agents with isolated per-request state.
+- **Scan History Management:** Origin-only (`scheme://host[:port]`) MySQL persistence with duplicate prevention (`uk_website_url`), savepoint recovery for concurrent inserts, retrieval, and deletion.
+- **Web Dashboard (Vanilla JS):** Pixel-faithful Cookie Scanner, Privacy Policy Analyzer, Scan History, and SVG Risk/Recommendation charts served from FastAPI on port `8080`.
+- **Chrome Extension (Manifest V3):** Popup view (`390px`), maximized expanded dashboard (`?expanded=true`), Risk Donut and Category Bar charts, 7-column searchable/filterable cookie table, policy discovery and analysis (7-topic cards and raw fallback), hostname-deduplicated scan history with risk bars, persistent `chrome.storage.local` caching, `chrome.storage.session` handoff, and cache cleanup upon history deletion.
+
+---
+
+## Technology Stack
+
+- **Backend:** Python 3.11+, FastAPI, Uvicorn, Pydantic v2, HTTPX, python-dotenv
+- **Agentic AI:** LangGraph, LangChain Core (`StructuredTool`), Groq Chat Completions API (default `openai/gpt-oss-20b`)
+- **Browser Automation:** Playwright Python (headless Chromium)
+- **Database:** MySQL 8+, SQLAlchemy 2, PyMySQL
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript, Vanilla SVG (no React, JSX, Vite, or Recharts)
+- **Extension:** Chrome Extension Manifest V3 (`activeTab`, `storage`)
+- **Testing:** Pytest, FastAPI TestClient, AnyIO, Node.js (for JS syntax and DOM harness tests)
+
+---
+
+## Agentic AI Architecture
+
+```text
+                                 [START]
+                                    |
+                                    v
+                           [supervisor_route]
+               (operation allowlist + URL validation)
+          /                    |                    \               \
+         v                     v                     v               v
+[detect_cookies_agent] [policy_discover_agent] [policy_analyze_agent] [finalize_error]
+         |                     |                     |               |
+         v                     v                     v               v
+[intelligence_agent]         [END]            [verify_policy]      [END]
+         |                                      /     |     \
+         v                                     v      |      v
+[risk_recommendation_agent]           [build_policy_  |  [policy_additional_
+         |                             response]      |   retrieve_step]
+         v                                |           |         |
+  [verify_cookies]                        v           v         v
+   /     |      \                       [END]  [policy_reanalyze_step]
+  v      |       v                                    |
+[build_  |  [finalize_error]                         +--> [verify_policy]
+ cookie_ |
+response]|
+  |      +--> bounded corrective retry (detect / intelligence / risk)
+  v
+[END]
+```
+
+Non-agentic direct routes: `GET /api/hello`, `GET /api/history`, `DELETE /api/history/{record_id}`.
+
+### Component Responsibilities
+
+- **Supervisor (`supervisor_route`):** Interprets requested operation (`cookie_scan`, `policy_discover`, `policy_analyze`), validates target URL, enforces least-privilege tool allowlists, and delegates to the matching workflow. Optional LLM recovery planning uses validated JSON (`SupervisorDecision`) with deterministic fallback.
+- **Cookie Detection Agent:** Runs an Observe -> Decide -> Act -> Evaluate loop over `detect_website_cookies`. Distinguishes zero observed cookies, slow pages, redirects, transient failures, and access/CAPTCHA restrictions without bypassing protections.
+- **Cookie Intelligence Agent:** Runs deterministic `classify_cookie` and `identify_cookie_party`, deduplicates identical `(name, domain, category, party)` tuples, calls Groq within concurrency and quota budgets, and communicates uncertainty for `Unknown` cookies.
+- **Privacy Risk and Recommendation Agent:** Deterministic only (zero LLM calls). Executes `calculate_privacy_risk` and `recommend_cookie_action`, verifies invariants, and routes missing upstream inputs back rather than fabricating values.
+- **Privacy Policy Agent:** Handles policy URL discovery and RAG policy analysis, evaluates topic coverage, performs bounded targeted secondary retrieval when topics lack evidence, and protects Groq prompts against injection.
+- **Verification Agent:** Deterministically validates cookie schema/scores/recommendations/absence of cookie values and checks policy citation bounds and topic coverage. Triggers bounded corrective routing or terminates gracefully on unrecoverable errors.
+
+For complete node/edge definitions, tool schemas, and termination conditions, see [docs/AGENT_ARCHITECTURE.md](docs/AGENT_ARCHITECTURE.md) and [docs/TECHNICAL_WORKFLOW.md](docs/TECHNICAL_WORKFLOW.md).
+
+---
+
+## Core Workflows
+
+### Cookie Analysis Workflow
+1. Request enters `GET /api/scan?url=...`.
+2. Supervisor validates operation and URL.
+3. Cookie Detection Agent scans in an isolated Chromium context and strips cookie values immediately.
+4. Cookie Intelligence Agent classifies, identifies party, deduplicates metadata, and generates Groq explanations.
+5. Privacy Risk and Recommendation Agent computes scores, levels, recommendations, and reasons deterministically.
+6. Verification Agent checks output invariants and absence of forbidden keys (corrective retry if needed).
+7. Route validates response shape (`list`), persists origin counts to MySQL `scan_history`, and returns `200 OK`.
+
+### Privacy Policy RAG Workflow
+1. Discovery (`GET /api/policy/discover`): scores `a[href]` links in hardened Chromium and returns `{"policyUrl": "..."}`.
+2. Analysis (`GET /api/policy/analyze`): extracts visible text -> chunks (`1000` / `150`) -> scores 13 keywords -> selects top `6` -> summarizes with Groq -> verifies citation bounds and topic coverage -> performs bounded additional retrieval if needed -> returns the 5-key JSON payload.
+
+### Database Workflow
+- Uses SQLAlchemy `QueuePool` (`pool_size=5`, `max_overflow=10`, `pool_pre_ping=True`, `utf8mb4`).
+- Preserves the exact `scan_history` table schema (`id`, `website_url`, `total_cookies`, `low_risk_cookies`, `medium_risk_cookies`, `high_risk_cookies`, `scanned_at`) and unique constraint `uk_website_url`.
+- Repeat scans for the same origin update the existing row inside a transaction with savepoint recovery for concurrent inserts.
+
+### Chrome Extension Workflow
+- Popup detects the active HTTP/HTTPS tab and restores `chrome.storage.local` key `cookielens_scan_<origin>` without calling the backend or Groq.
+- Clicking **Scan Current Website** / **Scan Again** queries `http://localhost:8080/api/scan?url=...` and updates the local cache.
+- Clicking **Expand Analysis** stores `{ url, cookies }` under `chrome.storage.session` key `latestScan` and opens `popup.html?expanded=true` maximized with zero rescanning.
+- Deleting a website in Scan History deletes all matching backend rows and clears matching local/session caches only after backend deletion succeeds.
+
+---
+
+## REST API Documentation
+
+Full contracts, parameters, error codes, and Postman instructions are in [docs/API.md](docs/API.md).
+
+| Method | Endpoint | Response |
+|---|---|---|
+| `GET` | `/api/hello` | `200` `text/plain` — `Welcome to CookieLens!` |
+| `GET` | `/api/scan?url=...` | `200` JSON array of 14-field cookie objects (no cookie `value`) |
+| `GET` | `/api/policy/discover?url=...` | `200` `{"policyUrl": "https://..."}` |
+| `GET` | `/api/policy/analyze?url=...` | `200` `{"policyUrl", "totalCharacters", "retrievedChunks", "analysis", "evidence"}` |
+| `GET` | `/api/history` | `200` JSON array of camelCase `scan_history` records |
+| `DELETE` | `/api/history/{record_id}` | `204` No Content |
+
+### Example `/api/policy/discover` Response
+```json
+{
+  "policyUrl": "https://example.com/privacy"
+}
+```
+
+### Example `/api/history` Response
+```json
+[
+  {
+    "id": 2,
+    "websiteUrl": "https://example.com",
+    "totalCookies": 5,
+    "lowRiskCookies": 2,
+    "mediumRiskCookies": 2,
+    "highRiskCookies": 1,
+    "scannedAt": "2026-12-22T12:30:00"
+  }
+]
+```
+
+---
+
+## Screenshots
+
+These screenshots were captured in headless Chromium (`chromium-1161`) using deterministic sample API fixtures (no live website or user data).
+
+### Web Dashboard — Privacy Overview and Charts
+![Web Dashboard Privacy Overview](docs/screenshots/web-scanner-overview.png)
+
+### Web Dashboard — Privacy Policy Analyzer
+![Web Dashboard Privacy Policy Analyzer](docs/screenshots/web-policy-analyzer.png)
+
+### Web Dashboard — Scan History
+![Web Dashboard Scan History](docs/screenshots/web-scan-history.png)
+
+### Chrome Extension — Popup View
+![Chrome Extension Popup](docs/screenshots/extension-popup.png)
+
+### Chrome Extension — Expanded Dashboard
+![Chrome Extension Expanded Dashboard](docs/screenshots/extension-expanded-dashboard.png)
+
+---
+
+## Project Directory Structure
 
 ```text
 CookieLens-Agentic-Ai/
 ├── backend/
-│   ├── main.py              # FastAPI app, CORS, lifespan, error handler, :8080 entrypoint
-│   ├── config.py            # Environment-based Pydantic configuration & safe summary
-│   ├── agents/              # State, Registry, Supervisor & all specialized + Verification Agents
-│   ├── tools/               # LangGraph tools (detection, classify, party, risk, recommend, policy)
-│   ├── workflows/           # StateGraph orchestrators (cookielens_graph, end_to_end_graph)
-│   ├── routes/              # API routes (health, cookies, history, policy)
-│   ├── services/            # Detector, classifier, party, Groq, risk, rec, policy, history
-│   ├── database/            # SQLAlchemy Base, ScanHistory ORM, pooling, session, repository
-│   └── utils/               # URL validation (SSRF defense) & Playwright security guards
-├── frontend/                # Pure HTML5 + CSS3 + Vanilla JS dashboard (served on :8080)
-├── extension/               # Chrome Extension MV3 (unmodified icons, HTML, CSS, manifest)
-├── tests/                   # Pytest suite (test_config.py, test_health.py)
+│   ├── main.py                  # FastAPI app, CORS, lifespan, error handlers, static serving
+│   ├── config.py                # Pydantic environment settings (secrets repr=False)
+│   ├── agents/                  # state, registry, nodes, supervisor, 5 specialized + verification agents
+│   ├── tools/                   # Typed LangGraph StructuredTools
+│   ├── workflows/               # cookielens_graph.py, end_to_end_graph.py
+│   ├── routes/                  # health, cookies, history, policy routes
+│   ├── services/                # detector, classifier, party, groq, risk, recommendation, policy, history
+│   ├── database/                # base, models, session, repository
+│   └── utils/                   # url_validation, browser_security
+├── frontend/                    # Pure HTML5/CSS3/Vanilla JS dashboard
+│   ├── index.html
+│   ├── styles.css
+│   ├── favicon.svg
+│   └── js/                      # charts.js, policy.js, history.js, app.js
+├── extension/                   # Chrome Extension Manifest V3
+│   ├── manifest.json
+│   ├── popup.html
+│   ├── popup.css
+│   ├── popup.js
+│   └── icons/                   # icon16.png, icon32.png, icon48.png, icon128.png
+├── tests/                       # 31 pytest modules (392 automated tests)
 ├── docs/
-│   ├── ARCHITECTURE.md      # Implemented multi-agent LangGraph diagram & example traces
-│   ├── FEATURE_PARITY.md    # Complete reference analysis & migration specification
-│   └── SECURITY.md          # Browser security controls & remaining SSRF limitations
-├── .env.example             # Environment variable placeholders (no real secrets)
+│   ├── AGENT_ARCHITECTURE.md    # Implemented LangGraph architecture
+│   ├── API.md                   # Complete REST API contract & Postman guide
+│   ├── ARCHITECTURE.md          # End-to-end graph diagram & sanitized traces
+│   ├── FEATURE_PARITY.md        # Original analysis & complete migration checklist
+│   ├── SECURITY.md              # SSRF controls & error-handling differences
+│   ├── SECURITY_AND_PERFORMANCE.md # Feature 34 audit report
+│   ├── TECHNICAL_WORKFLOW.md    # Runtime flow from startup to response
+│   ├── TEST_REPORT.md           # Actual test results & live smoke-test blockers
+│   ├── VISUAL_PARITY.md         # Chromium pixel-diff verification report
+│   └── screenshots/             # Real captured screenshots
+├── .env.example
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -77,9 +246,16 @@ CookieLens-Agentic-Ai/
 
 ---
 
-## Local Setup & Commands
+## Setup and Installation
 
-### 1. Create & Activate Virtual Environment
+### Prerequisites
+- Python 3.11+
+- MySQL 8+ (for persistent scan history)
+- Node.js (optional, only for running JS syntax and DOM harness tests)
+- Google Chrome (for loading the unpacked extension)
+- Groq API key (optional; deterministic features run without it and AI explanations fall back cleanly)
+
+### 1. Create and Activate Virtual Environment
 
 **Windows PowerShell:**
 ```powershell
@@ -88,94 +264,104 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-**Windows Command Prompt (CMD):**
+**Windows CMD:**
 ```cmd
 cd CookieLens-Agentic-Ai
 python -m venv .venv
 .venv\Scripts\activate.bat
 ```
 
-### 2. Install Dependencies
-
-**Windows PowerShell / CMD:**
-```cmd
+### 2. Install Python Dependencies
+```powershell
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 3. Configure Environment Variables
+### 3. Install Playwright Chromium
+```powershell
+.\.venv\Scripts\python.exe -m playwright install chromium
+```
 
-Copy `.env.example` to `.env` and fill in your local database and Groq settings (never commit `.env`):
+### 4. Configure Environment Variables
 
-**Windows PowerShell:**
+Copy `.env.example` to `.env` and fill in your local values (never commit `.env`):
+
 ```powershell
 Copy-Item .env.example .env
 ```
 
-**Windows CMD:**
-```cmd
-copy .env.example .env
-```
+Key variables in `.env`:
+- `APP_HOST=127.0.0.1` and `APP_PORT=8080`
+- `DB_HOST`, `DB_PORT`, `DB_NAME=cookielens`, `DB_USERNAME`, `DB_PASSWORD`
+- `GROQ_API_KEY` and `GROQ_MODEL=openai/gpt-oss-20b`
+- `CORS_ORIGINS` and `CORS_ALLOW_EXTENSION_ORIGINS=true`
+- `BROWSER_NAVIGATION_TIMEOUT_MS`, `BROWSER_DEFAULT_TIMEOUT_MS`, `BROWSER_MAX_REQUESTS_PER_PAGE`, `BROWSER_MAX_CONCURRENT_CONTEXTS`
 
-### 4. Run the FastAPI Application (`http://localhost:8080`)
-
-**Windows PowerShell / CMD:**
-```cmd
-uvicorn backend.main:app --host 127.0.0.1 --port 8080 --reload
-```
-
-Or run the module directly (reads `APP_HOST` and `APP_PORT` from `.env`):
-```cmd
-python -m backend.main
-```
-
-Verify connectivity:
+### 5. MySQL Configuration
+1. Ensure MySQL is running and contains the `cookielens` database (existing tables and records are preserved; do not drop or truncate them).
+2. Verify connectivity without printing credentials:
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8080/api/hello
-```
-Expected response: `Welcome to CookieLens!` (`text/plain`).
-
-### 5. Connect & Verify Local MySQL Database
-
-Ensure your local MySQL server is running and contains the existing `cookielens` database (do **not** drop or alter existing tables). Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, and `DB_PASSWORD` in `.env`, then run a non-destructive connectivity check:
-
-```cmd
-python -c "from backend.database import check_database_connection, create_db_engine; e = create_db_engine(); print(check_database_connection(e)); e.dispose()"
+.\.venv\Scripts\python.exe -c "from backend.database import check_database_connection, create_db_engine; e = create_db_engine(); print(check_database_connection(e)); e.dispose()"
 ```
 
-Expected output when credentials are valid: `(True, 'ok')`.
-
-### 6. Install Playwright Chromium & Live Smoke Test (Optional)
-
-**Windows PowerShell / CMD:**
-```cmd
-.\.venv\Scripts\python.exe -m playwright install chromium
+### 6. Run the Backend and Web Dashboard
+```powershell
+uvicorn backend.main:app --host 127.0.0.1 --port 8080
 ```
+- Web dashboard: `http://127.0.0.1:8080`
+- Health check: `http://127.0.0.1:8080/api/hello`
+- OpenAPI docs: `http://127.0.0.1:8080/docs`
 
-Run a controlled live smoke test against a public site (only cookie metadata is printed — never values):
-```cmd
-.\.venv\Scripts\python.exe -c "import asyncio; from backend.services import detect_cookies; r = asyncio.run(detect_cookies('https://example.com')); print(r.final_url, len(r.cookies), [c.to_api_dict() for c in r.cookies[:3]])"
-```
+### 7. Load the Chrome Extension
+1. Open Chrome and navigate to `chrome://extensions/`.
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select `CookieLens-Agentic-Ai\extension`.
+4. Ensure the FastAPI server is running on `http://localhost:8080`.
 
-### 7. Run Automated Tests
-
-**Windows PowerShell / CMD:**
-```cmd
-pytest -v
-```
+### 8. Postman Testing
+See the step-by-step Postman collection guide in [docs/API.md](docs/API.md).
 
 ---
 
-## Documentation
+## Automated Testing
 
-- [Feature Parity & Migration Specification](docs/FEATURE_PARITY.md) — full inventory of original features, APIs, business rules, database schema, visual assets, extension storage keys, known quirks, security concerns, and migration checklist.
+Run the complete test suite:
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q -W always
+```
+
+Latest verified suite run (after Feature 34): **`392 passed in 5.75s`** with zero warnings (mocked Playwright/Groq/DOM harnesses and isolated SQLite databases). See [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for the per-module breakdown (391 tests prior to adding the Feature 34 Groq deduplication test) and live smoke-test commands.
 
 ---
 
-## Security Principles
+## Security and Privacy Considerations
 
-- No hardcoded API keys or database passwords (environment variables / `.env` only).
-- `Settings.safe_summary()` never exposes `DB_PASSWORD` or `GROQ_API_KEY` in logs.
-- Strict CORS allowlist (local frontend/backend origins + valid `chrome-extension://<32 a-p chars>` IDs only; no wildcard `*`).
-- Unhandled server errors return a generic `500` JSON response without stack traces or internal exception text.
-- Cookie **values** are never returned in API responses, logged, or sent to the LLM.
+- Actual cookie `value` fields are stripped immediately after extraction and are never stored, logged, returned in API responses, or sent to Groq.
+- No hardcoded API keys or database passwords exist; `.env` is ignored by Git.
+- Public `http`/`https` validation blocks embedded credentials, localhost, RFC 1918, link-local (`169.254.169.254`), multicast, CGNAT, and DNS-resolved private destinations.
+- Scraped cookie metadata and privacy policy text are wrapped inside XML data tags to resist prompt injection.
+- Error handlers return generic messages (`500`/`503`/`504`) without stack traces or internal details.
+- See [docs/SECURITY.md](docs/SECURITY.md) and [docs/SECURITY_AND_PERFORMANCE.md](docs/SECURITY_AND_PERFORMANCE.md) for full details.
+
+---
+
+## Known Limitations
+
+- **Live smoke tests not run in this build environment:** `.env` / MySQL credentials and `GROQ_API_KEY` were not configured, and Playwright's expected Chromium revision was not installed (older `chromium-1161` was used for offline visual parity screenshots).
+- **Name-based cookie classification:** Unknown or vendor-specific cookies fall back to `Unknown` rather than inspecting cookie payloads.
+- **No Public Suffix List (eTLD+1):** Party matching follows exact original single-dot stripping and suffix matching.
+- **SSRF / public deployment limits:** Application-layer checks cannot prevent DNS rebinding (TOCTOU) or post-response `3xx` socket attempts; public hosting requires container network-level egress blocking, authentication, rate limiting, and HTTPS termination.
+- **Heading mismatch in extension policy cards:** Original `GroqService` headings partially overlap `extension/popup.js`'s 7 card titles; unmatched cards show `"Summary unavailable for this topic."`, and completely unrecognized formats fall back to raw text.
+- **Undefined CSS classes in original `popup.css`:** Preserved byte-for-byte for visual parity with the original extension.
+- **No automated cookie blocking:** Recommendations are strictly advisory.
+- **No live screenshot diff of interactive overlays:** Hover tooltips, live loading pulse frames, and Chrome's native extension toolbar window were not separately diffed.
+
+---
+
+## Future Enhancements
+
+- Add eTLD+1 party comparison using the Public Suffix List (as an opt-in enhancement).
+- Align `GroqService` policy headings cleanly with the 7 extension summary card titles.
+- Add optional authentication, per-IP rate limiting, and CSRF protection for multi-user or hosted deployments.
+- Run Playwright scans in an isolated egress-firewalled worker container with persistent browser pooling.
+- Add live CI smoke tests against a dedicated test MySQL instance and pinned Playwright Chromium image.
