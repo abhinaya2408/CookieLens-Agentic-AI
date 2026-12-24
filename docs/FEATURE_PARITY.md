@@ -525,6 +525,17 @@ These were identified directly in the original source code. None will be silentl
 - [x] **Feature 13 — Privacy Policy RAG Retrieval:** `backend/services/policy_retrieval.py` preserving exact `1000` chunk / `150` overlap / 13-keyword / top-`6` / stable-sort / `"Excerpt N:\n...\n\n"` context parity with `PolicyRetrievalService.java` & `PolicyAnalysisService.java`; opt-in `retrieve_additional_chunks()` helper for future agent expansion; reusable LangGraph `StructuredTool` (`retrieve_policy_excerpts`); unit tests (`test_policy_retrieval.py`).
 - [x] **Feature 14 — Complete Privacy Policy Analysis API:** `backend/services/policy_analysis.py` and `GET /api/policy/analyze?url=...` in `backend/routes/policy.py` integrating extraction + RAG + Groq with exact 5-key JSON contract (`policyUrl`, `totalCharacters`, `retrievedChunks`, `analysis`, `evidence`), prompt-injection neutralization, error handling (`400`/`422`), Groq fallback parity, and automated tests (`test_policy_analysis.py`).
 - [x] **Feature 15 — LangGraph Agentic AI Foundation:** Typed secret-free `CookieLensState` (`backend/agents/state.py`), `CookieLensToolRegistry` enforcing strict least-privilege per-workflow permissions excluding history CRUD (`backend/agents/registry.py`), reusable graph nodes & conditional routers (`backend/agents/nodes.py`), compiled `StateGraph` with 3 isolated paths (`cookie_scan`, `policy_discover`, `policy_analyze`), bounded retries & `recursion_limit` (`backend/workflows/cookielens_graph.py`), and automated routing/safety tests (`test_langgraph_workflow.py`).
+- [x] **Feature 16 — CookieLens Supervisor Agent:** `backend/agents/supervisor.py` using LangGraph + optional Groq structured JSON decisions (`SupervisorDecision`), strict operation/tool allowlist validation, observation-driven bounded retries, execution deadlines & step limits, deterministic fallback routing, zero unnecessary LLM calls, and routing tests (`test_supervisor_agent.py`).
+
+### Supervisor Agent vs. Original Spring Boot Fixed Sequence
+
+| Aspect | Original Spring Boot (`CookieController` / `PolicyController`) | LangGraph Supervisor (`backend/agents/supervisor.py`) |
+|---|---|---|
+| Control flow | Fixed linear method calls | Conditional state-graph loop (`supervisor_plan -> delegate/retry -> observe -> finalize`) |
+| Error handling | Immediate exception → HTTP `400` | Observes failure type; retries transient errors within retry/step/deadline budgets; stops immediately on unrecoverable errors |
+| Tool scope | Implicit method references | Explicit per-operation allowlist (`WORKFLOW_TOOL_PERMISSIONS` + `validate_supervisor_decision`); blocks cross-operation, shell, and SQL actions |
+| LLM role | Fixed text-generation calls only | Optional structured JSON recovery/planning decisions, strictly validated with deterministic fallback |
+| Efficiency | Single pass | Hard guards skip LLM calls on trivial transitions and completed states |
 - [ ] **Feature 3 — Deterministic Cookie Intelligence Services:** Classifier, party identification, risk scoring, recommendation + parity unit tests matching Java outputs identically.
 - [ ] **Feature 4 — MySQL & Scan History API:** SQLAlchemy `scan_history` model (`uk_website_url`), duplicate-safe upsert, `/api/history`, `DELETE /api/history/{id}` + tests on `cookielens_test`.
 - [ ] **Feature 5 — Playwright Safe Browser Automation:** Cookie scanning with route validation, timeout budgets, zero cookie-value leakage + mocked/local fixture tests.

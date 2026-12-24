@@ -19,14 +19,27 @@ from backend.agents.state import (
     sanitize_state_cookies,
     state_contains_forbidden_keys,
 )
+from backend.agents.supervisor import (
+    ALLOWED_DELEGATIONS,
+    CookieLensSupervisor,
+    SupervisorDecision,
+    SupervisorState,
+    deterministic_supervisor_decision,
+    parse_llm_decision_json,
+    validate_supervisor_decision,
+)
 
 __all__ = [
+    "ALLOWED_DELEGATIONS",
     "CookieExplanationInput",
     "CookieLensState",
+    "CookieLensSupervisor",
     "CookieLensToolRegistry",
     "FORBIDDEN_STATE_KEYS",
     "OperationType",
     "PolicySummaryInput",
+    "SupervisorDecision",
+    "SupervisorState",
     "ToolPermissionError",
     "VALID_OPERATIONS",
     "WORKFLOW_TOOL_PERMISSIONS",
@@ -34,6 +47,9 @@ __all__ = [
     "build_default_tool_registry",
     "build_policy_analysis_tool",
     "create_initial_state",
+    "deterministic_supervisor_decision",
+    "parse_llm_decision_json",
     "sanitize_state_cookies",
     "state_contains_forbidden_keys",
+    "validate_supervisor_decision",
 ]
