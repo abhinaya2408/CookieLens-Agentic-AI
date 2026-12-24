@@ -42,6 +42,7 @@ This project converts the original **CookieLens** application (Spring Boot + Rea
   - **Feature 30** — Expanded Extension Dashboard & Persistent Caching (verified `Expand Analysis ⤢`, `chrome.storage.session` `latestScan` handoff, `chrome.storage.local` `cookielens_scan_<origin>` persistence/restoration with zero Groq/backend calls, cross-origin & tampered-cache isolation, and added cache cleanup on history deletion in `extension/popup.js` with Node-backed tests).
   - **Feature 31** — End-to-End Error Handling & Reliability (sanitized `503`/`500`/`504`/`400` responses, workflow exception & recursion-limit guards, strict route output validation preventing false `200`s, `504` handling in `extension/popup.js`, documented security differences in [docs/SECURITY.md](docs/SECURITY.md), and end-to-end failure tests).
   - **Feature 32** — Complete Feature Parity Testing ([docs/TEST_REPORT.md](docs/TEST_REPORT.md) with actual results: `391 passed, 0 failed, 0 skipped, 0 warnings`, `pip check` clean, 5/5 JS syntax OK, 8/8 SHA-256 asset matches, and honestly documented live smoke-test blockers).
+  - **Feature 33** — Complete Visual Parity Verification ([docs/VISUAL_PARITY.md](docs/VISUAL_PARITY.md) — 11 headless Chromium side-by-side screenshot pairs, 8/8 exact SHA-256 asset hashes, 4 chart diffs fixed reducing diff ~31%, 9/11 screens at `0.0%` diff, remaining chart diffs honestly documented).
 - **Status:** Core backend, LangGraph multi-agent system, MySQL history, Chrome extension, and Vanilla web dashboard are migrated and tested!
 
 ---

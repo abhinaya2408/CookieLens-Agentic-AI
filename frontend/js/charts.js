@@ -156,6 +156,8 @@
         const path = svgEl('path', {
           d: donutArcPath(cx, cy, innerR, outerR, start, end),
           fill: item.color,
+          stroke: '#ffffff',
+          'stroke-width': 1,
           style: 'cursor: pointer;',
         });
         path.addEventListener('mousemove', e =>
@@ -171,7 +173,9 @@
 
     const legend = document.createElement('div');
     legend.className = 'chart-legend';
-    riskData.forEach(item => {
+    // Match Recharts default alphabetical legend order (High Risk, Low Risk, Medium Risk).
+    const legendItems = [...riskData].sort((a, b) => a.name.localeCompare(b.name));
+    legendItems.forEach(item => {
       const entry = document.createElement('span');
       entry.className = 'chart-legend-item';
       entry.style.color = item.color;
@@ -211,7 +215,8 @@
       'aria-label': 'Consent Recommendations',
     });
     const maxVal = Math.max(1, ...recommendationData.map(item => item.count));
-    const yMax = Math.ceil(maxVal);
+    // Match Recharts default integer tick headroom (e.g. 0..4 for small counts).
+    const yMax = maxVal <= 4 ? 4 : Math.ceil(maxVal / 4) * 4;
     const tickStep = Math.max(1, Math.ceil(yMax / 4));
 
     svg.appendChild(
@@ -256,7 +261,7 @@
     }
 
     const slotW = plotW / recommendationData.length;
-    const barW = Math.min(72, slotW * 0.6);
+    const barW = slotW * 0.8;
 
     recommendationData.forEach((item, index) => {
       const centerX = margin.left + slotW * index + slotW / 2;
