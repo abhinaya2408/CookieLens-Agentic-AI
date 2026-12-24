@@ -22,22 +22,7 @@ Modern websites set numerous browser cookies and link to lengthy privacy policie
 
 CookieLens is an **Agentic AI-powered privacy analysis application** that automates website cookie inspection, deterministic risk assessment, consent recommendations, and Retrieval-Augmented Generation (RAG) privacy policy summarization across both a web dashboard and a Chrome extension (Manifest V3).
 
-This project preserves full functional, API, database schema, and visual parity with the original Spring Boot + React CookieLens application while migrating the backend to **Python, FastAPI, LangGraph, Playwright Python, SQLAlchemy, and MySQL** and replacing React with **pure HTML5, CSS3, and vanilla JavaScript**.
-
----
-
-## Original vs. Agentic AI Architecture
-
-| Aspect | Original CookieLens (Spring Boot + React) | CookieLens Agentic AI (FastAPI + LangGraph) |
-|---|---|---|
-| Backend runtime | Java 25, Spring Boot 4.2, Maven | Python 3.11+, FastAPI, Uvicorn |
-| Web frontend | React 19, Vite 8, Recharts 3.11 | Pure HTML5, CSS3, Vanilla JavaScript, Vanilla SVG |
-| Chrome extension | Manifest V3 (`popup.html/css/js`, icons) | Manifest V3 (same assets, hardened safety checks) |
-| Orchestration | Fixed linear Java service sequence | LangGraph multi-agent state graph with conditional routing |
-| Error recovery | Immediate exception to HTTP `400` | Observe/decide/act/evaluate cycles, bounded retries, deadlines (`504`), recursion guard (`500`) |
-| LLM usage | Direct sequential Groq HTTP calls | Least-privilege tool execution, prompt-injection XML boundaries, `(name, domain, category, party)` deduplication |
-| Result validation | Assumed valid service return | Dedicated `VerificationAgent` checking deterministic parity, citation bounds, and forbidden cookie-value keys |
-| Database access | Spring Data JPA / Hibernate (`scan_history`) | SQLAlchemy + PyMySQL preserving exact `scan_history` schema and `uk_website_url` (outside LLM tools) |
+It is built with **Python, FastAPI, LangGraph, Playwright Python, SQLAlchemy, MySQL, and Groq**, paired with a lightweight **HTML5, CSS3, and vanilla JavaScript** web dashboard and a **Chrome Extension (Manifest V3)**.
 
 ---
 
@@ -64,7 +49,7 @@ This project preserves full functional, API, database schema, and visual parity 
 - **Agentic AI:** LangGraph, LangChain Core (`StructuredTool`), Groq Chat Completions API (default `openai/gpt-oss-20b`)
 - **Browser Automation:** Playwright Python (headless Chromium)
 - **Database:** MySQL 8+, SQLAlchemy 2, PyMySQL
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript, Vanilla SVG (no React, JSX, Vite, or Recharts)
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript, Vanilla SVG
 - **Extension:** Chrome Extension Manifest V3 (`activeTab`, `storage`)
 - **Testing:** Pytest, FastAPI TestClient, AnyIO, Node.js (for JS syntax and DOM harness tests)
 
