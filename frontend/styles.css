@@ -294,6 +294,14 @@ nav button.active {
   margin: 25px 0;
 }
 
+#policyView form button[type="button"] {
+  background: #334155;
+}
+
+#policyView form button[type="button"]:hover {
+  background: #475569;
+}
+
 .policy-stats h2 {
   color: #2dd4bf;
 }

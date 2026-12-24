@@ -1,11 +1,18 @@
-/* Vanilla JS equivalent of original React PolicyAnalyzer.jsx. */
+/* Vanilla JS Privacy Policy Analyzer with automatic policy URL discovery. */
 (function () {
   window.CookieLensPolicy = {
-    mount(container) {
+    mount(container, options) {
+      const getWebsiteUrl =
+        options && typeof options.getWebsiteUrl === 'function'
+          ? options.getWebsiteUrl
+          : () => '';
+
       const state = {
         url: '',
         policy: null,
         loading: false,
+        detecting: false,
+        status: '',
         error: '',
       };
 
@@ -27,16 +34,23 @@
         state.url = e.target.value;
       });
 
+      const detectBtn = document.createElement('button');
+      detectBtn.type = 'button';
+      detectBtn.textContent = 'Detect Privacy Policy ↗';
+
       const button = document.createElement('button');
       button.type = 'submit';
       button.textContent = 'Analyze Privacy Policy';
-      form.append(input, button);
+      form.append(input, detectBtn, button);
 
       const dynamicArea = document.createElement('div');
 
       function renderDynamic() {
-        button.disabled = state.loading;
+        const busy = state.loading || state.detecting;
+        button.disabled = busy;
+        detectBtn.disabled = busy;
         button.textContent = state.loading ? 'Analyzing...' : 'Analyze Privacy Policy';
+        detectBtn.textContent = state.detecting ? 'Detecting...' : 'Detect Privacy Policy ↗';
         dynamicArea.replaceChildren();
 
         if (state.loading) {
@@ -45,6 +59,20 @@
           loading.textContent =
             'Extracting privacy policy, retrieving relevant information and generating AI analysis... Please wait.';
           dynamicArea.appendChild(loading);
+        }
+
+        if (state.detecting) {
+          const loading = document.createElement('p');
+          loading.className = 'loading';
+          loading.textContent = 'Finding the privacy policy...';
+          dynamicArea.appendChild(loading);
+        }
+
+        if (state.status) {
+          const statusEl = document.createElement('p');
+          statusEl.className = 'low';
+          statusEl.textContent = state.status;
+          dynamicArea.appendChild(statusEl);
         }
 
         if (state.error) {
@@ -132,9 +160,48 @@
         }
       }
 
+      detectBtn.addEventListener('click', async () => {
+        const sourceUrl = String(getWebsiteUrl() || '').trim();
+        state.status = '';
+        state.error = '';
+
+        if (!sourceUrl) {
+          state.error =
+            'Enter or scan a website URL in the Cookie Scanner tab first, or paste the privacy policy URL manually.';
+          renderDynamic();
+          return;
+        }
+
+        state.detecting = true;
+        state.policy = null;
+        renderDynamic();
+
+        try {
+          const response = await fetch(
+            `/api/policy/discover?url=${encodeURIComponent(sourceUrl)}`
+          );
+          if (!response.ok) {
+            throw new Error('Could not detect the policy. Please enter its URL manually.');
+          }
+          const data = await response.json();
+          if (!data || typeof data.policyUrl !== 'string' || !data.policyUrl.trim()) {
+            throw new Error('Could not detect the policy. Please enter its URL manually.');
+          }
+          input.value = data.policyUrl;
+          state.url = data.policyUrl;
+          state.status = 'Privacy policy detected. Review the URL before analyzing.';
+        } catch (err) {
+          state.error = err.message;
+        } finally {
+          state.detecting = false;
+          renderDynamic();
+        }
+      });
+
       form.addEventListener('submit', async e => {
         e.preventDefault();
         state.loading = true;
+        state.status = '';
         state.error = '';
         state.policy = null;
         renderDynamic();

@@ -46,7 +46,9 @@
     updateNav();
 
     if (nextTab === 'policy' && !policyMounted) {
-      window.CookieLensPolicy.mount(policyView);
+      window.CookieLensPolicy.mount(policyView, {
+        getWebsiteUrl: () => state.url,
+      });
       policyMounted = true;
     }
     if (nextTab === 'history') {

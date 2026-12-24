@@ -180,16 +180,41 @@ global.fetch = async (url) => {{
 
 (async () => {{
   const root = new FakeNode('section');
-  window.CookieLensPolicy.mount(root);
+  let activeWebsiteUrl = '';
+  window.CookieLensPolicy.mount(root, {{
+    getWebsiteUrl: () => activeWebsiteUrl,
+  }});
 
   const form = root.findAll(n => n.tagName === 'FORM')[0];
   const input = root.findAll(n => n.tagName === 'INPUT')[0];
-  const button = root.findAll(n => n.tagName === 'BUTTON')[0];
+  const detectBtn = root.findAll(n => n.tagName === 'BUTTON' && n.type === 'button')[0];
+  const button = root.findAll(n => n.tagName === 'BUTTON' && n.type === 'submit')[0];
 
   const initialHeading = root.findAll(n => n.tagName === 'H2')[0].textContent;
-  const hasDiscoverBtn = root.findAll(n => n.tagName === 'BUTTON').some(b => b.textContent.includes('Detect'));
+  const hasDiscoverBtn = Boolean(detectBtn && detectBtn.textContent.includes('Detect Privacy Policy'));
+
+  // 0a) Detect with no scanned website URL shows clear message and sends zero requests
+  await detectBtn.dispatch('click');
+  const detectNoUrlError = root.findAll(n => n.className === 'error')[0]?.textContent || '';
+  const detectNoUrlFetches = fetchCalls.length;
+
+  // 0b) Detect with scanned website URL populates input cleanly
+  activeWebsiteUrl = 'https://example.com';
+  nextFetchImpl = async () => ({{ ok: true, json: async () => ({{ policyUrl: 'https://example.com/privacy' }}) }});
+  await detectBtn.dispatch('click');
+  const detectSuccess = {{
+    inputValue: input.value,
+    fetchUrl: fetchCalls[fetchCalls.length - 1],
+    status: root.findAll(n => n.className === 'low')[0]?.textContent || '',
+  }};
+
+  // 0c) Detect failure shows fallback message
+  nextFetchImpl = async () => ({{ ok: false, status: 400 }});
+  await detectBtn.dispatch('click');
+  const detectFailError = root.findAll(n => n.className === 'error')[0]?.textContent || '';
 
   // 1) Successful 7-topic analysis with evidence
+  const analyzeCallIndex = fetchCalls.length;
   input.value = 'https://example.com/privacy';
   await input.dispatch('input', {{ target: {{ value: input.value }} }});
   let resolveFetch;
@@ -236,7 +261,11 @@ global.fetch = async (url) => {{
   console.log(JSON.stringify({{
     initialHeading,
     hasDiscoverBtn,
-    fetchUrl: fetchCalls[0],
+    detectNoUrlError,
+    detectNoUrlFetches,
+    detectSuccess,
+    detectFailError,
+    fetchUrl: fetchCalls[analyzeCallIndex],
     loadingState,
     statsTexts,
     reportText,
@@ -258,7 +287,13 @@ global.fetch = async (url) => {{
     res = _run_node(script)
 
     assert res["initialHeading"] == "AI Privacy Policy Analyzer"
-    assert res["hasDiscoverBtn"] is False  # Auto-discover was NOT in original React PolicyAnalyzer.jsx
+    assert res["hasDiscoverBtn"] is True
+    assert res["detectNoUrlFetches"] == 0
+    assert "Cookie Scanner tab first" in res["detectNoUrlError"]
+    assert res["detectSuccess"]["inputValue"] == "https://example.com/privacy"
+    assert res["detectSuccess"]["fetchUrl"] == "/api/policy/discover?url=https%3A%2F%2Fexample.com"
+    assert "Privacy policy detected" in res["detectSuccess"]["status"]
+    assert res["detectFailError"] == "Could not detect the policy. Please enter its URL manually."
     assert res["fetchUrl"] == "/api/policy/analyze?url=https%3A%2F%2Fexample.com%2Fprivacy"
     assert res["loadingState"]["btnDisabled"] is True
     assert res["loadingState"]["btnText"] == "Analyzing..."
