@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.utils.browser_security import (
     BrowserSecurityPolicy,
+    run_with_windows_proactor,
     safe_browser_page,
     validate_agent_target_url,
 )
@@ -132,43 +133,50 @@ class CookieDetector:
         self._playwright_starter = playwright_starter
         self._semaphore = semaphore
 
+    async def _scan_cookies_impl(self, validated_url: str) -> CookieScanResult:
+        async with safe_browser_page(
+            validated_url,
+            validator=self._validator,
+            policy=self._policy,
+            wait_ms=self._wait_ms,
+            playwright_starter=self._playwright_starter,
+            semaphore=self._semaphore,
+        ) as session:
+            raw_cookies = await session.context.cookies()
+            sanitized_cookies: list[RawCookieMetadata] = []
+
+            for raw_cookie in raw_cookies or []:
+                # Immediately discard actual cookie value in-place before further handling.
+                if isinstance(raw_cookie, dict):
+                    raw_cookie.pop("value", None)
+                sanitized_cookies.append(sanitize_raw_cookie(raw_cookie))
+
+            logger.info(
+                "Cookie scan completed: count=%d allowed_requests=%d blocked_requests=%d",
+                len(sanitized_cookies),
+                session.stats.allowed_requests,
+                session.stats.blocked_requests,
+            )
+
+            return CookieScanResult(
+                requested_url=validated_url,
+                final_url=session.final_url,
+                cookies=sanitized_cookies,
+                allowed_requests=session.stats.allowed_requests,
+                blocked_requests=session.stats.blocked_requests,
+                redirect_checks=session.stats.redirect_checks,
+            )
+
     async def scan_cookies(self, url: str) -> CookieScanResult:
         """Navigate to `url` safely and extract sanitized cookie metadata only."""
         validated_url = validate_agent_target_url(url, self._validator)
 
         try:
-            async with safe_browser_page(
-                validated_url,
-                validator=self._validator,
-                policy=self._policy,
-                wait_ms=self._wait_ms,
-                playwright_starter=self._playwright_starter,
-                semaphore=self._semaphore,
-            ) as session:
-                raw_cookies = await session.context.cookies()
-                sanitized_cookies: list[RawCookieMetadata] = []
-
-                for raw_cookie in raw_cookies or []:
-                    # Immediately discard actual cookie value in-place before further handling.
-                    if isinstance(raw_cookie, dict):
-                        raw_cookie.pop("value", None)
-                    sanitized_cookies.append(sanitize_raw_cookie(raw_cookie))
-
-                logger.info(
-                    "Cookie scan completed: count=%d allowed_requests=%d blocked_requests=%d",
-                    len(sanitized_cookies),
-                    session.stats.allowed_requests,
-                    session.stats.blocked_requests,
+            if self._playwright_starter is None:
+                return await run_with_windows_proactor(
+                    lambda: self._scan_cookies_impl(validated_url)
                 )
-
-                return CookieScanResult(
-                    requested_url=validated_url,
-                    final_url=session.final_url,
-                    cookies=sanitized_cookies,
-                    allowed_requests=session.stats.allowed_requests,
-                    blocked_requests=session.stats.blocked_requests,
-                    redirect_checks=session.stats.redirect_checks,
-                )
+            return await self._scan_cookies_impl(validated_url)
         except UrlValidationError:
             raise
         except Exception as exc:

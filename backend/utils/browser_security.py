@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import sys
 import weakref
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -123,9 +124,43 @@ def create_route_handler(
             return
 
         stats.allowed_requests += 1
-        await route.resume()
+        await route.continue_()
 
     return handle_route
+
+
+def _needs_windows_proactor_thread() -> bool:
+    """True on Windows SelectorEventLoop where Playwright subprocesses raise NotImplementedError."""
+    if sys.platform != "win32":
+        return False
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        return False
+    return isinstance(loop, asyncio.SelectorEventLoop)
+
+
+async def run_with_windows_proactor(coro_factory: Callable[[], Awaitable[Any]]) -> Any:
+    """Run an async Playwright coroutine on a ProactorEventLoop thread when needed on Windows.
+
+    Prevents `NotImplementedError` when Uvicorn is launched with `--reload` on Windows,
+    which selects `SelectorEventLoop`. Zero overhead on Linux/macOS or ProactorEventLoop.
+    """
+    if not _needs_windows_proactor_thread():
+        return await coro_factory()
+
+    def _runner() -> Any:
+        loop = asyncio.ProactorEventLoop()
+        asyncio.set_event_loop(loop)
+        try:
+            return loop.run_until_complete(coro_factory())
+        finally:
+            try:
+                loop.run_until_complete(loop.shutdown_asyncgens())
+            finally:
+                loop.close()
+
+    return await asyncio.to_thread(_runner)
 
 
 def create_redirect_watcher(
@@ -147,10 +182,18 @@ def create_redirect_watcher(
         if not location:
             return
 
-        stats.redirect_checks += 1
-        if stats.redirect_checks > max_redirects:
-            violations.append(UrlValidationError("Too many redirects"))
-            return
+        # Count only top-level navigation redirects toward `max_redirects` when the
+        # Playwright Request object exposes `is_navigation_request()`, while still
+        # validating every 3xx `Location` target against SSRF.
+        request_obj = getattr(response, "request", None)
+        is_nav_fn = getattr(request_obj, "is_navigation_request", None)
+        is_navigation = bool(is_nav_fn()) if callable(is_nav_fn) else True
+
+        if is_navigation:
+            stats.redirect_checks += 1
+            if stats.redirect_checks > max_redirects:
+                violations.append(UrlValidationError("Too many redirects"))
+                return
 
         try:
             base_url = getattr(response, "url", None)

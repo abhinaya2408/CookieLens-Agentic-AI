@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import sys
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
@@ -152,5 +153,5 @@ if __name__ == "__main__":
         "backend.main:app",
         host=runtime_settings.app_host,
         port=runtime_settings.app_port,
-        reload=runtime_settings.app_env == "development",
+        reload=runtime_settings.app_env == "development" and sys.platform != "win32",
     )

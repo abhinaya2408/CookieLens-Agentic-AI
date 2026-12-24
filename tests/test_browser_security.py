@@ -98,17 +98,17 @@ def test_route_handler_allows_public_and_blocks_non_public(validator: UrlValidat
 
     good_route = SimpleNamespace(
         request=SimpleNamespace(url="https://cdn.example.com/app.js"),
-        resume=AsyncMock(),
+        continue_=AsyncMock(),
         abort=AsyncMock(),
     )
     bad_ip_route = SimpleNamespace(
         request=SimpleNamespace(url="http://127.0.0.1:8080/api/history"),
-        resume=AsyncMock(),
+        continue_=AsyncMock(),
         abort=AsyncMock(),
     )
     file_route = SimpleNamespace(
         request=SimpleNamespace(url="file:///etc/passwd"),
-        resume=AsyncMock(),
+        continue_=AsyncMock(),
         abort=AsyncMock(),
     )
 
@@ -119,7 +119,7 @@ def test_route_handler_allows_public_and_blocks_non_public(validator: UrlValidat
 
     asyncio.run(run())
 
-    good_route.resume.assert_awaited_once()
+    good_route.continue_.assert_awaited_once()
     good_route.abort.assert_not_awaited()
     bad_ip_route.abort.assert_awaited_once()
     file_route.abort.assert_awaited_once()
@@ -134,7 +134,7 @@ def test_route_handler_enforces_request_budget(validator: UrlValidator) -> None:
     routes = [
         SimpleNamespace(
             request=SimpleNamespace(url="https://example.com/a"),
-            resume=AsyncMock(),
+            continue_=AsyncMock(),
             abort=AsyncMock(),
         )
         for _ in range(3)
@@ -335,3 +335,35 @@ def test_shared_semaphore_reused_within_event_loop() -> None:
         return s1 is s2 and s1 is not s3
 
     assert asyncio.run(check()) is True
+
+
+def test_redirect_watcher_ignores_subresource_count_but_still_blocks_private_target(
+    validator: UrlValidator,
+) -> None:
+    stats = RequestGuardStats()
+    on_response, violations = create_redirect_watcher(validator, stats, max_redirects=1)
+
+    # Subresource 3xx redirects must NOT exhaust top-level `max_redirects`
+    for _ in range(5):
+        on_response(
+            SimpleNamespace(
+                status=302,
+                url="https://example.com",
+                headers={"location": "https://cdn.example.com/pixel.gif"},
+                request=SimpleNamespace(is_navigation_request=lambda: False),
+            )
+        )
+    assert stats.redirect_checks == 0
+    assert violations == []
+
+    # Subresource redirect to a private IP MUST still be blocked
+    on_response(
+        SimpleNamespace(
+            status=302,
+            url="https://example.com",
+            headers={"location": "http://127.0.0.1:8080/internal"},
+            request=SimpleNamespace(is_navigation_request=lambda: False),
+        )
+    )
+    assert len(violations) == 1
+    assert ERR_PRIVATE_NETWORK in str(violations[0])

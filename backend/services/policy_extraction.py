@@ -23,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.utils.browser_security import (
     BrowserSecurityPolicy,
+    run_with_windows_proactor,
     safe_browser_page,
     validate_agent_target_url,
 )
@@ -107,42 +108,53 @@ class PolicyExtractionService:
         self._playwright_starter = playwright_starter
         self._semaphore = semaphore
 
+    async def _extract_impl(
+        self,
+        validated_url: str,
+        active_validator: UrlValidator,
+    ) -> PolicyExtractionResult:
+        async with safe_browser_page(
+            validated_url,
+            validator=active_validator,
+            policy=self._policy,
+            wait_ms=self._wait_ms,
+            playwright_starter=self._playwright_starter,
+            semaphore=self._semaphore,
+        ) as session:
+            raw_text = await session.page.locator("body").inner_text()
+            text, truncated = _normalize_extracted_text(
+                raw_text,
+                max_characters=self._max_characters,
+            )
+            total_characters = len(text)
+
+            # Log character count only — never log raw extracted policy text.
+            logger.info(
+                "Policy characters extracted: %d (truncated=%s)",
+                total_characters,
+                truncated,
+            )
+
+            return PolicyExtractionResult(
+                requested_url=validated_url,
+                final_url=session.final_url,
+                text=text,
+                totalCharacters=total_characters,
+                truncated=truncated,
+                untrusted_data=True,
+            )
+
     async def extract_policy_details(self, url: str) -> PolicyExtractionResult:
         """Navigate safely to `url`, extract visible body text, and report char count."""
         active_validator = self._validator or UrlValidator()
         validated_url = validate_agent_target_url(url, active_validator)
 
         try:
-            async with safe_browser_page(
-                validated_url,
-                validator=active_validator,
-                policy=self._policy,
-                wait_ms=self._wait_ms,
-                playwright_starter=self._playwright_starter,
-                semaphore=self._semaphore,
-            ) as session:
-                raw_text = await session.page.locator("body").inner_text()
-                text, truncated = _normalize_extracted_text(
-                    raw_text,
-                    max_characters=self._max_characters,
+            if self._playwright_starter is None:
+                return await run_with_windows_proactor(
+                    lambda: self._extract_impl(validated_url, active_validator)
                 )
-                total_characters = len(text)
-
-                # Log character count only — never log raw extracted policy text.
-                logger.info(
-                    "Policy characters extracted: %d (truncated=%s)",
-                    total_characters,
-                    truncated,
-                )
-
-                return PolicyExtractionResult(
-                    requested_url=validated_url,
-                    final_url=session.final_url,
-                    text=text,
-                    totalCharacters=total_characters,
-                    truncated=truncated,
-                    untrusted_data=True,
-                )
+            return await self._extract_impl(validated_url, active_validator)
         except (UrlValidationError, PolicyExtractionError):
             raise
         except Exception as exc:

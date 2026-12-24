@@ -28,6 +28,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.utils.browser_security import (
     BrowserSecurityPolicy,
+    run_with_windows_proactor,
     safe_browser_page,
     validate_agent_target_url,
 )
@@ -156,43 +157,54 @@ class PolicyDiscoveryService:
         self._playwright_starter = playwright_starter
         self._semaphore = semaphore
 
+    async def _discover_impl(
+        self,
+        validated_url: str,
+        active_validator: UrlValidator,
+    ) -> PolicyDiscoveryResult:
+        async with safe_browser_page(
+            validated_url,
+            validator=active_validator,
+            policy=self._policy,
+            wait_ms=self._wait_ms,
+            playwright_starter=self._playwright_starter,
+            semaphore=self._semaphore,
+        ) as session:
+            links = await session.page.locator("a[href]").evaluate_all(_EXTRACT_LINKS_JS)
+            safe_links = list(links) if isinstance(links, Sequence) else []
+            best_url, best_score = select_best_policy_link(
+                safe_links,
+                base_url=session.final_url,
+                validator=active_validator,
+            )
+
+            if best_url is None:
+                raise PolicyDiscoveryError(ERR_POLICY_NOT_FOUND)
+
+            logger.info(
+                "Policy link discovered: score=%d candidates=%d",
+                best_score,
+                len(safe_links),
+            )
+            return PolicyDiscoveryResult(
+                requested_url=validated_url,
+                final_url=session.final_url,
+                policyUrl=best_url,
+                score=best_score,
+                candidates_evaluated=len(safe_links),
+            )
+
     async def discover_policy_details(self, url: str) -> PolicyDiscoveryResult:
         """Navigate safely to `url`, score hyperlinks, and return the best valid match."""
         active_validator = self._validator or UrlValidator()
         validated_url = validate_agent_target_url(url, active_validator)
 
         try:
-            async with safe_browser_page(
-                validated_url,
-                validator=active_validator,
-                policy=self._policy,
-                wait_ms=self._wait_ms,
-                playwright_starter=self._playwright_starter,
-                semaphore=self._semaphore,
-            ) as session:
-                links = await session.page.locator("a[href]").evaluate_all(_EXTRACT_LINKS_JS)
-                safe_links = list(links) if isinstance(links, Sequence) else []
-                best_url, best_score = select_best_policy_link(
-                    safe_links,
-                    base_url=session.final_url,
-                    validator=active_validator,
+            if self._playwright_starter is None:
+                return await run_with_windows_proactor(
+                    lambda: self._discover_impl(validated_url, active_validator)
                 )
-
-                if best_url is None:
-                    raise PolicyDiscoveryError(ERR_POLICY_NOT_FOUND)
-
-                logger.info(
-                    "Policy link discovered: score=%d candidates=%d",
-                    best_score,
-                    len(safe_links),
-                )
-                return PolicyDiscoveryResult(
-                    requested_url=validated_url,
-                    final_url=session.final_url,
-                    policyUrl=best_url,
-                    score=best_score,
-                    candidates_evaluated=len(safe_links),
-                )
+            return await self._discover_impl(validated_url, active_validator)
         except (UrlValidationError, PolicyDiscoveryError):
             raise
         except Exception as exc:
